@@ -37,7 +37,7 @@
   --shadow-md: 0 14px 36px rgba(16, 36, 56, 0.09), 0 2px 8px rgba(16, 36, 56, 0.05);
   --shadow-cinema: 0 24px 60px rgba(10, 22, 36, 0.22), 0 4px 14px rgba(10, 22, 36, 0.12);
 
-  --container: 1060px;
+  --container: 1160px;
   --nav-height: 60px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -229,7 +229,7 @@ a:hover {
    Clean Editorial Hero + Immediate Video Stage
    ========================================================================== */
 .hero {
-  padding: 3.4rem 0 2.6rem;
+  padding: 2.7rem 0 2.15rem;
   background-color: var(--surface);
   background-image:
     radial-gradient(circle at 82% -10%, rgba(27, 122, 120, 0.075), transparent 44%),
@@ -398,10 +398,6 @@ a:hover {
 /* ==========================================================================
    Cinema Video Showcase + Chapter Timeline
    ========================================================================== */
-.video-section {
-  padding: 2.5rem 0 3.5rem;
-}
-
 .cinema-frame {
   background: #0c1826;
   border-radius: var(--radius-lg);
@@ -454,9 +450,9 @@ a:hover {
 
 .chapter-bar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.55rem;
-  margin-top: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.8rem;
 }
 
 .chapter-btn {
@@ -570,20 +566,214 @@ a:hover {
   color: var(--muted);
 }
 
-.abstract-body {
-  font-size: 1.03rem;
-  line-height: 1.84;
+/* ==========================================================================
+   Two-Column Editorial Split Layout (Left Text · Right Visual Demo)
+   ========================================================================== */
+.section-overview {
+  padding: 2.8rem 0 3.4rem;
+}
+
+.split-band {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: 2.4rem;
+  align-items: center;
+}
+
+.split-band.split-video {
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
+}
+
+.split-band.split-benchmarks {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: start;
+}
+
+.split-band.split-table-band {
+  margin-top: 2.3rem;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  align-items: start;
+}
+
+.split-band.split-cite {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+}
+
+.split-row-gap {
+  margin-top: 2.8rem;
+  padding-top: 2.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.split-copy,
+.split-media {
+  min-width: 0;
+}
+
+.split-copy .section-title {
+  margin-bottom: 0.75rem;
+}
+
+.split-copy .subsection-title {
+  margin-bottom: 0.65rem;
+}
+
+.split-prose {
+  margin: 0 0 1.15rem;
+  font-size: 0.96rem;
+  line-height: 1.66;
   color: var(--ink-soft);
-  text-align: justify;
 }
 
-.abstract-body p {
-  margin: 0;
-}
-
-.abstract-body strong {
+.split-prose strong {
   color: var(--ink);
   font-weight: 600;
+}
+
+.split-prose-dark {
+  color: #b7cce0;
+}
+
+.split-prose-dark strong {
+  color: #ffffff;
+}
+
+.key-list,
+.stage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+}
+
+.key-list li {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.54;
+  color: var(--ink-soft);
+}
+
+.stage-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.54;
+  color: var(--ink-soft);
+}
+
+.key-list strong,
+.stage-list strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.key-tag {
+  display: inline-block;
+  justify-self: start;
+  padding: 0.16rem 0.5rem;
+  border-radius: 6px;
+  background: var(--teal-soft);
+  color: #135957;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stage-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--brand);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.mini-stat-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.mini-stat {
+  padding: 0.8rem 0.95rem;
+  border-radius: 12px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.mini-stat-num {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--teal);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-stat-label {
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--muted);
+}
+
+.table-card-flush {
+  margin-top: 0;
+}
+
+.table-card-compact {
+  margin-top: 1.25rem;
+}
+
+.data-table-tight th,
+.data-table-tight td {
+  padding: 0.62rem 0.75rem;
+  font-size: 0.84rem;
+}
+
+.data-table-tight th:first-child,
+.data-table-tight td:first-child {
+  padding-left: 1rem;
+}
+
+.data-table-tight th:last-child,
+.data-table-tight td:last-child {
+  padding-right: 1rem;
+}
+
+.figure-plate-spaced {
+  margin-top: 2rem;
+}
+
+.figure-plate-capped .figure-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.figure-plate-capped .figure-canvas img {
+  max-height: 390px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 /* ==========================================================================
@@ -1394,10 +1584,22 @@ a:hover {
   color: var(--muted);
 }
 
-.gallery-note {
-  margin: -1.1rem 0 1.75rem;
-  text-align: center;
-  font-size: 0.84rem;
+.task-gallery-compact {
+  margin-bottom: 0.65rem;
+  gap: 0.75rem;
+}
+
+.task-gallery-compact .task-tile figcaption {
+  padding: 0.48rem 0.72rem;
+  font-size: 0.81rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08rem;
+}
+
+.gallery-note-left {
+  margin: 0;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
@@ -1556,37 +1758,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   Matched Side-by-Side Figures (RECAP-CF-LPF)
-   ========================================================================== */
-.figure-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.35rem;
-  align-items: stretch;
-}
-
-.figure-pair .figure-plate {
-  display: flex;
-  flex-direction: column;
-}
-
-.figure-pair .figure-canvas {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 320px;
-}
-
-.figure-pair .figure-canvas img {
-  max-height: 360px;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-}
-
-/* ==========================================================================
-   Real-Robot Showcase — Dark Blueprint Slate Band (Video + 4 Real Photos)
+   Real-Robot Showcase — Dark Blueprint Slate Band (2-Column + 4 Real Photos)
    ========================================================================== */
 .dark-band {
   background:
@@ -1686,15 +1858,15 @@ a:hover {
   flex-shrink: 0;
 }
 
-.real-results-grid {
-  margin-top: 1.5rem;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
+.real-results-stack {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
 .real-result-card {
-  padding: 1.2rem 1.4rem;
+  padding: 1rem 1.2rem;
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid var(--dark-border);
@@ -1733,9 +1905,10 @@ a:hover {
 
 .real-metrics-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 1.4rem;
-  margin-bottom: 0.7rem;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.65rem;
 }
 
 .real-big-num {
@@ -2030,13 +2203,17 @@ a:hover {
     display: none;
   }
 
-  .chapter-bar,
-  .real-photo-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .split-band,
+  .split-band.split-video,
+  .split-band.split-benchmarks,
+  .split-band.split-table-band,
+  .split-band.split-cite {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
 
-  .figure-pair {
-    grid-template-columns: 1fr;
+  .real-photo-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .task-gallery {
@@ -2066,22 +2243,18 @@ a:hover {
   }
 
   .hero {
-    padding: 2.5rem 0 1.9rem;
+    padding: 2.2rem 0 1.7rem;
   }
 
   .section,
   .dark-band {
-    padding: 2.9rem 0;
-  }
-
-  .abstract-body {
-    text-align: left;
+    padding: 2.8rem 0;
   }
 
   .chapter-bar,
   .task-gallery,
   .real-photo-strip,
-  .real-results-grid {
+  .mini-stat-row {
     grid-template-columns: 1fr;
   }
 

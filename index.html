@@ -27,8 +27,7 @@
     </a>
     <nav aria-label="Page sections">
       <ul class="nav-links">
-        <li><a href="#video">Video</a></li>
-        <li><a href="#abstract">Abstract</a></li>
+        <li><a href="#overview">Overview</a></li>
         <li><a href="#method">Framework</a></li>
         <li><a href="#results">Benchmarks</a></li>
         <li><a href="#refinement">RECAP-CF-LPF</a></li>
@@ -102,78 +101,98 @@
   </section>
 
   <!-- ======================================================================
-       OVERVIEW VIDEO + INTERACTIVE CHAPTER JUMP BAR
+       OVERVIEW (2-COLUMN: CONCISE THESIS LEFT · 1080P VIDEO DEMO RIGHT)
        ====================================================================== -->
-  <section class="video-section" id="video" aria-label="Video presentation">
+  <section class="section section-overview" id="overview" aria-label="Project overview and video presentation">
     <div class="wrap">
-      <div class="cinema-frame">
-        <div class="cinema-bar">
-          <span class="cinema-bar-left">
-            <span class="cinema-dot" aria-hidden="true"></span>
-            <span>SIMPT VIDEO OVERVIEW · 1080P · EN CAPTIONS</span>
-          </span>
-          <span class="cinema-tag">da.gd/SimPT</span>
+      <div class="split-band split-video">
+        <div class="split-copy">
+          <span class="section-kicker">Overview</span>
+          <h2 class="section-title">Iterate on HIL Post-Training in Simulation</h2>
+          <p class="split-prose"><strong>SimPT</strong> automates intervention-based VLA post-training by integrating policy rollouts, snapshot-based CuRobo recovery, policy training, and standalone evaluation into one controlled simulation workflow.</p>
+          <ul class="key-list">
+            <li>
+              <span class="key-tag">Progress Graph</span>
+              <span>Tracks privileged simulator state to retain stable recovery snapshots (<strong>−75.0%</strong> attempts, <strong>98.9%</strong> recovery).</span>
+            </li>
+            <li>
+              <span class="key-tag">Benchmark</span>
+              <span>Compares <strong>RECAP</strong>, <strong>HG-DAgger</strong>, <strong>DPO+SFT</strong>, and <strong>FlowPRO</strong> under matched data and 1,400 held-out trials.</span>
+            </li>
+            <li>
+              <span class="key-tag">Sim → Real</span>
+              <span>Refinements developed in SimPT (<strong>RECAP-CF-LPF</strong>) lift success to <strong>79.36%</strong> in sim and <strong>96%</strong> on AgileX PiPER.</span>
+            </li>
+          </ul>
         </div>
-        <video id="overview-video" controls playsinline preload="none" poster="static/images/video-poster.webp" width="1920" height="1080" aria-label="SimPT video presentation">
-          <source src="static/videos/simpt-overview.mp4?v=33" type="video/mp4">
-          <track kind="captions" src="static/videos/overview-en.vtt" srclang="en" label="English">
-          Your browser does not support embedded video. <a href="static/videos/simpt-overview.mp4?v=33">Download the video.</a>
-        </video>
-      </div>
 
-      <div class="chapter-bar" role="group" aria-label="Video chapters">
-        <button class="chapter-btn is-active" type="button" data-seek="0">
-          <span class="chapter-time">0:00</span>
-          <span class="chapter-label">Motivation &amp; SimPT Loop</span>
-        </button>
-        <button class="chapter-btn" type="button" data-seek="31">
-          <span class="chapter-time">0:31</span>
-          <span class="chapter-label">Progress Graph &amp; Recovery</span>
-        </button>
-        <button class="chapter-btn" type="button" data-seek="92">
-          <span class="chapter-time">1:32</span>
-          <span class="chapter-label">7-Task HIL Benchmarks</span>
-        </button>
-        <button class="chapter-btn" type="button" data-seek="111">
-          <span class="chapter-time">1:51</span>
-          <span class="chapter-label">RECAP-CF-LPF &amp; Real Robot</span>
-        </button>
+        <div class="split-media">
+          <div class="cinema-frame">
+            <div class="cinema-bar">
+              <span class="cinema-bar-left">
+                <span class="cinema-dot" aria-hidden="true"></span>
+                <span>SIMPT VIDEO OVERVIEW · 1080P · EN CAPTIONS</span>
+              </span>
+              <span class="cinema-tag">da.gd/SimPT</span>
+            </div>
+            <video id="overview-video" controls playsinline preload="none" poster="static/images/video-poster.webp" width="1920" height="1080" aria-label="SimPT video presentation">
+              <source src="static/videos/simpt-overview.mp4?v=33" type="video/mp4">
+              <track kind="captions" src="static/videos/overview-en.vtt" srclang="en" label="English">
+              Your browser does not support embedded video. <a href="static/videos/simpt-overview.mp4?v=33">Download the video.</a>
+            </video>
+          </div>
+
+          <div class="chapter-bar" role="group" aria-label="Video chapters">
+            <button class="chapter-btn is-active" type="button" data-seek="0">
+              <span class="chapter-time">0:00</span>
+              <span class="chapter-label">Motivation &amp; SimPT Loop</span>
+            </button>
+            <button class="chapter-btn" type="button" data-seek="31">
+              <span class="chapter-time">0:31</span>
+              <span class="chapter-label">Progress Graph &amp; Recovery</span>
+            </button>
+            <button class="chapter-btn" type="button" data-seek="92">
+              <span class="chapter-time">1:32</span>
+              <span class="chapter-label">7-Task HIL Benchmarks</span>
+            </button>
+            <button class="chapter-btn" type="button" data-seek="111">
+              <span class="chapter-time">1:51</span>
+              <span class="chapter-label">RECAP-CF-LPF &amp; Real Robot</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       ABSTRACT (CLEAN SINGLE-COLUMN)
+       FRAMEWORK (2-COLUMN WORKFLOW + FULL-WIDTH ROLLBACK DEMO + 2-COLUMN TABLE I)
        ====================================================================== -->
-  <section class="section section-surface" id="abstract">
-    <div class="wrap-narrow">
-      <div class="section-header" style="margin-bottom: 1.4rem;">
-        <h2 class="section-title">Abstract</h2>
-      </div>
-      <div class="abstract-body">
-        <p>Human-in-the-loop (HIL) post-training improves vision–language–action (VLA) policies through expert corrections, but costly human supervision and repeated real-robot evaluation limit algorithm exploration and development. We introduce <strong>SimPT (Simulation-based Post-Training)</strong>, a simulation framework that automates intervention-based VLA post-training by integrating policy rollouts, corrective data collection, policy training, and standalone evaluation. To automatically determine intervention timing and recovery strategies, we develop an <strong>Agent-Compiled Progress Graph</strong> that tracks task progress using privileged simulator state and retains stable snapshots during policy execution. After a rollout fails, a CuRobo-based expert attempts recovery from these snapshots, starting at more advanced task stages and falling back to earlier ones as needed to generate corrective trajectories. We implement and compare four post-training methods, RECAP, HG-DAgger, DPO+SFT, and FlowPRO, across seven RoboTwin manipulation tasks. Relative to a fixed-interval snapshot baseline, the Progress Graph reduces recovery attempts by 75.0% and increases recovery success from 93.4% to 98.9%. Using SimPT, we develop <strong>RECAP-CF-LPF</strong>, a refinement of RECAP that combines cross-fitting and low-pass filtering of value predictions. This refinement increases the overall success rate from 76.50% to 79.36% in held-out simulation trials. In real-robot HIL post-training, it increases the success rate from 72% to 96% across 25 scenarios of an Ethernet cable-insertion task. These results demonstrate the utility of SimPT for exploring and developing VLA post-training algorithms.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================================
-       FRAMEWORK & VISUAL PROGRESS GRAPH ROLLBACK DEMO
-       ====================================================================== -->
-  <section class="section" id="method">
+  <section class="section section-surface" id="method">
     <div class="wrap">
-      <div class="section-header">
-        <span class="section-kicker">Framework</span>
-        <h2 class="section-title">Simulated HIL Post-Training Workflow</h2>
-        <p class="section-lead">Integrating automated corrective data collection, post-training algorithm iteration, and standalone policy evaluation.</p>
-      </div>
+      <div class="split-band">
+        <div class="split-copy">
+          <span class="section-kicker">Framework</span>
+          <h2 class="section-title">Simulated HIL Post-Training Workflow</h2>
+          <p class="split-prose">Four modular stages turn raw simulator rollouts into reproducible HIL algorithm comparisons without manual teleoperation.</p>
+          <ol class="stage-list">
+            <li><span class="stage-code">A</span><span><strong>Progress Graph Compilation:</strong> Agent-generated checks on privileged state define task stages and calibration.</span></li>
+            <li><span class="stage-code">B</span><span><strong>Snapshot Recovery:</strong> On failure, restore the most advanced stable snapshot and trigger CuRobo corrective takeover.</span></li>
+            <li><span class="stage-code">C</span><span><strong>Controlled Post-Training:</strong> Train competing HIL objectives from a shared π0.5 SFT parent on identical data.</span></li>
+            <li><span class="stage-code">D</span><span><strong>Standalone Evaluation:</strong> Test updated VLA policies in held-out sim and real-robot trials with zero privileged state.</span></li>
+          </ol>
+        </div>
 
-      <figure class="figure-plate">
-        <button class="figure-canvas" type="button" data-lightbox="static/images/framework.webp" data-title="Fig. 1 — SimPT Framework Overview" data-caption="Fig. 1. SimPT integrates (A) Progress Graph construction and calibration, (B) simulated HIL data collection via snapshot restore and CuRobo recovery, (C) controlled algorithm development, and (D) simulation and real-robot evaluation." aria-label="Expand Fig. 1: SimPT framework overview">
-          <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
-          <img src="static/images/framework.webp" alt="SimPT framework: Progress Graph construction, simulated corrective data collection, algorithm development, and simulation and real-robot evaluation." width="4200" height="2799" loading="lazy">
-        </button>
-        <figcaption><strong>Fig. 1 — SimPT Overview.</strong> (A) Progress Graph compilation and calibration; (B) snapshot-based CuRobo recovery after rollout failure; (C) controlled HIL algorithm comparison and refinement; (D) simulation and real-robot evaluation.</figcaption>
-      </figure>
+        <div class="split-media">
+          <figure class="figure-plate">
+            <button class="figure-canvas" type="button" data-lightbox="static/images/framework.webp" data-title="Fig. 1 — SimPT Framework Overview" data-caption="Fig. 1. SimPT integrates (A) Progress Graph construction and calibration, (B) simulated HIL data collection via snapshot restore and CuRobo recovery, (C) controlled algorithm development, and (D) simulation and real-robot evaluation." aria-label="Expand Fig. 1: SimPT framework overview">
+              <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
+              <img src="static/images/framework.webp" alt="SimPT framework: Progress Graph construction, simulated corrective data collection, algorithm development, and simulation and real-robot evaluation." width="4200" height="2799" loading="lazy">
+            </button>
+            <figcaption><strong>Fig. 1 — SimPT Overview.</strong> Click to enlarge.</figcaption>
+          </figure>
+        </div>
+      </div>
 
       <div class="subsection-header">
         <h3 class="subsection-title">Agent-Compiled Progress Graph &amp; Snapshot Recovery</h3>
@@ -344,177 +363,262 @@
         <figcaption><strong>Fig. 2 — Lift Pot Progress Graph.</strong> Fixed checks on privileged simulator state track progression (solid) and grasp-loss regression (dashed orange) to retain stable stage snapshots during collection.</figcaption>
       </figure>
 
-      <!-- Compact Table I -->
-      <div class="table-card">
-        <div class="table-card-head">
-          <h4 class="table-card-title">Table I · Automated Recovery Collection (Fixed-Interval vs. Progress Graph)</h4>
-          <div class="segmented" role="group" aria-label="Table detail view">
-            <button type="button" class="is-active" data-table-mode="summary">Aggregate</button>
-            <button type="button" data-table-mode="all">All 7 Tasks</button>
+      <!-- Two-Column Recovery Efficiency Summary + Table I -->
+      <div class="split-band split-table-band">
+        <div class="split-copy">
+          <span class="section-kicker">Collection Efficiency</span>
+          <h3 class="subsection-title">Progress Graph vs. Fixed-Interval Snapshots</h3>
+          <p class="split-prose">Starting recovery from the most advanced stable stage avoids futile retries at degraded states and cuts wasted CuRobo planning across all seven tasks.</p>
+          <div class="mini-stat-row">
+            <div class="mini-stat">
+              <span class="mini-stat-num">−75.0%</span>
+              <span class="mini-stat-label">Recovery attempts (3,781 → 945)</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-num">98.9%</span>
+              <span class="mini-stat-label">Recovery success (up from 93.4%)</span>
+            </div>
           </div>
         </div>
 
-        <div class="table-scroll">
-          <table class="data-table" id="recovery-table">
-            <thead>
-              <tr>
-                <th scope="col">Task</th>
-                <th scope="col">Naive Attempts ↓</th>
-                <th scope="col">PG Attempts ↓</th>
-                <th scope="col">Reduction</th>
-                <th scope="col">Attempts / Rec. ↓</th>
-                <th scope="col">Recovery Success ↑</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr data-detail-row class="is-hidden-row"><th scope="row">Lift Pot</th><td class="val-muted">238</td><td class="val-teal">63</td><td><span class="delta-pill">−73.5%</span></td><td><span class="val-muted">4.58 →</span> <strong>1.21</strong></td><td><span class="val-muted">96.3% →</span> <strong>96.3%</strong></td></tr>
-              <tr data-detail-row class="is-hidden-row"><th scope="row">Move Can Pot</th><td class="val-muted">180</td><td class="val-teal">87</td><td><span class="delta-pill">−51.7%</span></td><td><span class="val-muted">3.46 →</span> <strong>1.55</strong></td><td><span class="val-muted">94.5% →</span> <strong class="val-teal">96.6%</strong></td></tr>
-              <tr data-detail-row class="is-hidden-row"><th scope="row">Place Empty Cup</th><td class="val-muted">89</td><td class="val-teal">46</td><td><span class="delta-pill">−48.3%</span></td><td><span class="val-muted">2.70 →</span> <strong>1.12</strong></td><td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td></tr>
-              <tr data-detail-row class="is-hidden-row"><th scope="row">Beat Block Hammer</th><td class="val-muted">76</td><td class="val-teal">66</td><td><span class="delta-pill">−13.2%</span></td><td><span class="val-muted">1.58 →</span> <strong>1.40</strong></td><td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td></tr>
-              <tr data-detail-row class="is-hidden-row"><th scope="row">Place Can Basket</th><td class="val-muted">1,295</td><td class="val-teal">345</td><td><span class="delta-pill">−73.4%</span></td><td><span class="val-muted">10.88 →</span> <strong>2.72</strong></td><td><span class="val-muted">93.7% →</span> <strong class="val-teal">100.0%</strong></td></tr>
-              <tr data-detail-row class="is-hidden-row"><th scope="row">Handover Block</th><td class="val-muted">1,329</td><td class="val-teal">192</td><td><span class="delta-pill">−85.6%</span></td><td><span class="val-muted">11.87 →</span> <strong>1.63</strong></td><td><span class="val-muted">83.6% →</span> <strong class="val-teal">98.3%</strong></td></tr>
-              <tr data-detail-row class="is-hidden-row"><th scope="row">Stack Blocks Two</th><td class="val-muted">574</td><td class="val-teal">146</td><td><span class="delta-pill">−74.6%</span></td><td><span class="val-muted">7.17 →</span> <strong>1.68</strong></td><td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td></tr>
-              <tr class="is-summary"><th scope="row">Aggregate (7 Tasks)</th><td>3,781</td><td class="val-teal">945</td><td><span class="delta-pill">−75.0%</span></td><td>7.62 → <span class="val-teal">1.79</span></td><td>93.4% → <span class="val-teal">98.9%</span></td></tr>
-            </tbody>
-          </table>
+        <div class="split-media">
+          <div class="table-card table-card-flush">
+            <div class="table-card-head">
+              <h4 class="table-card-title">Table I · Automated Recovery Collection</h4>
+              <div class="segmented" role="group" aria-label="Table detail view">
+                <button type="button" class="is-active" data-table-mode="summary">Aggregate</button>
+                <button type="button" data-table-mode="all">All 7 Tasks</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table" id="recovery-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">Naive ↓</th>
+                    <th scope="col">PG ↓</th>
+                    <th scope="col">Δ</th>
+                    <th scope="col">Att./Rec. ↓</th>
+                    <th scope="col">Success ↑</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-detail-row class="is-hidden-row"><th scope="row">Lift Pot</th><td class="val-muted">238</td><td class="val-teal">63</td><td><span class="delta-pill">−73.5%</span></td><td><span class="val-muted">4.58 →</span> <strong>1.21</strong></td><td><span class="val-muted">96.3% →</span> <strong>96.3%</strong></td></tr>
+                  <tr data-detail-row class="is-hidden-row"><th scope="row">Move Can Pot</th><td class="val-muted">180</td><td class="val-teal">87</td><td><span class="delta-pill">−51.7%</span></td><td><span class="val-muted">3.46 →</span> <strong>1.55</strong></td><td><span class="val-muted">94.5% →</span> <strong class="val-teal">96.6%</strong></td></tr>
+                  <tr data-detail-row class="is-hidden-row"><th scope="row">Place Empty Cup</th><td class="val-muted">89</td><td class="val-teal">46</td><td><span class="delta-pill">−48.3%</span></td><td><span class="val-muted">2.70 →</span> <strong>1.12</strong></td><td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td></tr>
+                  <tr data-detail-row class="is-hidden-row"><th scope="row">Beat Block Hammer</th><td class="val-muted">76</td><td class="val-teal">66</td><td><span class="delta-pill">−13.2%</span></td><td><span class="val-muted">1.58 →</span> <strong>1.40</strong></td><td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td></tr>
+                  <tr data-detail-row class="is-hidden-row"><th scope="row">Place Can Basket</th><td class="val-muted">1,295</td><td class="val-teal">345</td><td><span class="delta-pill">−73.4%</span></td><td><span class="val-muted">10.88 →</span> <strong>2.72</strong></td><td><span class="val-muted">93.7% →</span> <strong class="val-teal">100.0%</strong></td></tr>
+                  <tr data-detail-row class="is-hidden-row"><th scope="row">Handover Block</th><td class="val-muted">1,329</td><td class="val-teal">192</td><td><span class="delta-pill">−85.6%</span></td><td><span class="val-muted">11.87 →</span> <strong>1.63</strong></td><td><span class="val-muted">83.6% →</span> <strong class="val-teal">98.3%</strong></td></tr>
+                  <tr data-detail-row class="is-hidden-row"><th scope="row">Stack Blocks Two</th><td class="val-muted">574</td><td class="val-teal">146</td><td><span class="delta-pill">−74.6%</span></td><td><span class="val-muted">7.17 →</span> <strong>1.68</strong></td><td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td></tr>
+                  <tr class="is-summary"><th scope="row">Aggregate (7 Tasks)</th><td>3,781</td><td class="val-teal">945</td><td><span class="delta-pill">−75.0%</span></td><td>7.62 → <span class="val-teal">1.79</span></td><td>93.4% → <span class="val-teal">98.9%</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       SIMULATION BENCHMARKS (TASK VISUAL GALLERY + FIG. 3 + TABLE II)
+       SIMULATION BENCHMARKS (2-COLUMN PROTOCOL+TABLE II / GALLERY + FULL FIG. 3)
        ====================================================================== -->
-  <section class="section section-surface" id="results">
+  <section class="section" id="results">
     <div class="wrap">
-      <div class="section-header">
-        <span class="section-kicker">Simulation Benchmarks</span>
-        <h2 class="section-title">Comparing Four HIL Post-Training Methods</h2>
-        <p class="section-lead">Shared π0.5 SFT parent, fixed Progress Graph dataset, 10,000 training steps, and 1,400 standalone held-out trials across seven RoboTwin tasks.</p>
+      <div class="split-band split-benchmarks">
+        <div class="split-copy">
+          <span class="section-kicker">Simulation Benchmarks</span>
+          <h2 class="section-title">Comparing Four HIL Methods</h2>
+          <p class="split-prose">All methods start from the same π0.5 SFT parent, train for 10,000 steps on identical collected trajectories, and run 1,400 standalone held-out trials across seven RoboTwin tasks.</p>
+
+          <div class="table-card table-card-compact">
+            <div class="table-card-head">
+              <h4 class="table-card-title">Table II · Naive vs. Progress Graph (1,400 Trials)</h4>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table data-table-tight">
+                <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col">Naive</th>
+                    <th scope="col">PG</th>
+                    <th scope="col">Δ (pp)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">RECAP</th><td class="val-muted">66.64%</td><td class="val-teal">76.50%</td><td><span class="delta-pill">+9.86</span></td></tr>
+                  <tr><th scope="row">HG-DAgger</th><td class="val-muted">80.21%</td><td class="val-teal">82.14%</td><td><span class="delta-pill">+1.93</span></td></tr>
+                  <tr><th scope="row">DPO+SFT</th><td class="val-muted">62.64%</td><td><strong>63.14%</strong></td><td><span class="delta-pill">+0.50</span></td></tr>
+                  <tr><th scope="row">FlowPRO</th><td><strong>76.07%</strong></td><td class="val-muted">71.86%</td><td><span class="delta-pill is-neg">−4.21</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-media">
+          <div class="task-gallery task-gallery-compact" aria-label="Representative RoboTwin manipulation tasks">
+            <figure class="task-tile">
+              <button type="button" data-lightbox="static/images/tasks/lift-pot.webp" data-title="RoboTwin Task — Lift Pot" data-caption="Lift Pot: bimanual coordinated grasping and lifting of a pot by both handles.">
+                <img src="static/images/tasks/lift-pot.webp" alt="RoboTwin Lift Pot task view" width="640" height="340" loading="lazy">
+              </button>
+              <figcaption><span>Lift Pot</span><span class="task-tile-sub">Bimanual</span></figcaption>
+            </figure>
+            <figure class="task-tile">
+              <button type="button" data-lightbox="static/images/tasks/place-empty-cup.webp" data-title="RoboTwin Task — Place Empty Cup" data-caption="Place Empty Cup: pick up the cup and place it onto the coaster.">
+                <img src="static/images/tasks/place-empty-cup.webp" alt="RoboTwin Place Empty Cup task view" width="640" height="340" loading="lazy">
+              </button>
+              <figcaption><span>Place Empty Cup</span><span class="task-tile-sub">Precision</span></figcaption>
+            </figure>
+            <figure class="task-tile">
+              <button type="button" data-lightbox="static/images/tasks/beat-block-hammer.webp" data-title="RoboTwin Task — Beat Block Hammer" data-caption="Beat Block Hammer: grasp the hammer and strike the red target block.">
+                <img src="static/images/tasks/beat-block-hammer.webp" alt="RoboTwin Beat Block Hammer task view" width="640" height="340" loading="lazy">
+              </button>
+              <figcaption><span>Beat Block Hammer</span><span class="task-tile-sub">Tool Use</span></figcaption>
+            </figure>
+            <figure class="task-tile">
+              <button type="button" data-lightbox="static/images/tasks/place-can-basket.webp" data-title="RoboTwin Task — Place Can Basket" data-caption="Place Can Basket: pick up the can and place it into the basket.">
+                <img src="static/images/tasks/place-can-basket.webp" alt="RoboTwin Place Can Basket task view" width="640" height="340" loading="lazy">
+              </button>
+              <figcaption><span>Place Can Basket</span><span class="task-tile-sub">Placement</span></figcaption>
+            </figure>
+            <figure class="task-tile">
+              <button type="button" data-lightbox="static/images/tasks/handover-block.webp" data-title="RoboTwin Task — Handover Block" data-caption="Handover Block: transfer the block between arms and place it on the blue target pad.">
+                <img src="static/images/tasks/handover-block.webp" alt="RoboTwin Handover Block task view" width="640" height="340" loading="lazy">
+              </button>
+              <figcaption><span>Handover Block</span><span class="task-tile-sub">Handover</span></figcaption>
+            </figure>
+            <figure class="task-tile">
+              <button type="button" data-lightbox="static/images/tasks/stack-blocks-two.webp" data-title="RoboTwin Task — Stack Blocks Two" data-caption="Stack Blocks Two: stack the green and red blocks in sequence.">
+                <img src="static/images/tasks/stack-blocks-two.webp" alt="RoboTwin Stack Blocks Two task view" width="640" height="340" loading="lazy">
+              </button>
+              <figcaption><span>Stack Blocks Two</span><span class="task-tile-sub">Multi-Stage</span></figcaption>
+            </figure>
+          </div>
+          <p class="gallery-note-left">Representative RoboTwin simulator views from the seven-task suite (also including Move Can Pot). Click any tile to zoom.</p>
+        </div>
       </div>
 
-      <!-- 6-Tile Visual Task Gallery -->
-      <div class="task-gallery" aria-label="Representative RoboTwin manipulation tasks">
-        <figure class="task-tile">
-          <button type="button" data-lightbox="static/images/tasks/lift-pot.webp" data-title="RoboTwin Task — Lift Pot" data-caption="Lift Pot: bimanual coordinated grasping and lifting of a pot by both handles.">
-            <img src="static/images/tasks/lift-pot.webp" alt="RoboTwin Lift Pot task view" width="640" height="340" loading="lazy">
-          </button>
-          <figcaption><span>Lift Pot</span><span class="task-tile-sub">Bimanual</span></figcaption>
-        </figure>
-        <figure class="task-tile">
-          <button type="button" data-lightbox="static/images/tasks/place-empty-cup.webp" data-title="RoboTwin Task — Place Empty Cup" data-caption="Place Empty Cup: pick up the cup and place it onto the coaster.">
-            <img src="static/images/tasks/place-empty-cup.webp" alt="RoboTwin Place Empty Cup task view" width="640" height="340" loading="lazy">
-          </button>
-          <figcaption><span>Place Empty Cup</span><span class="task-tile-sub">Precision</span></figcaption>
-        </figure>
-        <figure class="task-tile">
-          <button type="button" data-lightbox="static/images/tasks/beat-block-hammer.webp" data-title="RoboTwin Task — Beat Block Hammer" data-caption="Beat Block Hammer: grasp the hammer and strike the red target block.">
-            <img src="static/images/tasks/beat-block-hammer.webp" alt="RoboTwin Beat Block Hammer task view" width="640" height="340" loading="lazy">
-          </button>
-          <figcaption><span>Beat Block Hammer</span><span class="task-tile-sub">Tool Use</span></figcaption>
-        </figure>
-        <figure class="task-tile">
-          <button type="button" data-lightbox="static/images/tasks/place-can-basket.webp" data-title="RoboTwin Task — Place Can Basket" data-caption="Place Can Basket: pick up the can and place it into the basket.">
-            <img src="static/images/tasks/place-can-basket.webp" alt="RoboTwin Place Can Basket task view" width="640" height="340" loading="lazy">
-          </button>
-          <figcaption><span>Place Can Basket</span><span class="task-tile-sub">Placement</span></figcaption>
-        </figure>
-        <figure class="task-tile">
-          <button type="button" data-lightbox="static/images/tasks/handover-block.webp" data-title="RoboTwin Task — Handover Block" data-caption="Handover Block: transfer the block between arms and place it on the blue target pad.">
-            <img src="static/images/tasks/handover-block.webp" alt="RoboTwin Handover Block task view" width="640" height="340" loading="lazy">
-          </button>
-          <figcaption><span>Handover Block</span><span class="task-tile-sub">Handover</span></figcaption>
-        </figure>
-        <figure class="task-tile">
-          <button type="button" data-lightbox="static/images/tasks/stack-blocks-two.webp" data-title="RoboTwin Task — Stack Blocks Two" data-caption="Stack Blocks Two: stack the green and red blocks in sequence.">
-            <img src="static/images/tasks/stack-blocks-two.webp" alt="RoboTwin Stack Blocks Two task view" width="640" height="340" loading="lazy">
-          </button>
-          <figcaption><span>Stack Blocks Two</span><span class="task-tile-sub">Multi-Stage</span></figcaption>
-        </figure>
-      </div>
-      <p class="gallery-note">Representative RoboTwin simulator views from the seven-task suite (also including Move Can Pot).</p>
-
-      <figure class="figure-plate">
+      <figure class="figure-plate figure-plate-spaced">
         <button class="figure-canvas" type="button" data-lightbox="static/images/algorithm-comparison.webp" data-title="Fig. 3 — Seven-Task Post-Training Comparison" data-caption="Fig. 3. Standalone policy success rates for SFT (67.29%), RECAP (76.50%), HG-DAgger (82.14%), FlowPRO (71.86%), and DPO+SFT (63.14%) across 1,400 held-out trials per method (95% bootstrap CIs)." aria-label="Expand Fig. 3: Algorithm comparison chart">
           <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
           <img src="static/images/algorithm-comparison.webp" alt="Success rates for SFT, HG-DAgger, RECAP, DPO plus SFT, and FlowPRO across seven RoboTwin tasks." width="2800" height="1080" loading="lazy">
         </button>
-        <figcaption><strong>Fig. 3 — Seven-Task Comparison (1,400 Held-Out Trials / Method).</strong> Mean success: <strong>HG-DAgger 82.14%</strong>, <strong>RECAP 76.50%</strong>, <strong>FlowPRO 71.86%</strong>, <strong>SFT 67.29%</strong>, and <strong>DPO+SFT 63.14%</strong>. Evaluation runs only the updated VLA policy, without the Progress Graph or privileged state.</figcaption>
+        <figcaption><strong>Fig. 3 — Seven-Task Comparison (1,400 Held-Out Trials / Method).</strong> Mean success: <strong>HG-DAgger 82.14%</strong>, <strong>RECAP 76.50%</strong>, <strong>FlowPRO 71.86%</strong>, <strong>SFT 67.29%</strong>, and <strong>DPO+SFT 63.14%</strong>. Evaluation runs only the updated VLA policy without the Progress Graph or privileged state.</figcaption>
       </figure>
-
-      <div class="table-card">
-        <div class="table-card-head">
-          <h4 class="table-card-title">Table II · Policy Success by Collection Strategy (Naive vs. Progress Graph, 1,400 Trials)</h4>
-        </div>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Method</th>
-                <th scope="col">Naive Collection (%)</th>
-                <th scope="col">Progress Graph (%)</th>
-                <th scope="col">Δ (pp)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">RECAP</th><td class="val-muted">66.64</td><td class="val-teal">76.50</td><td><span class="delta-pill">+9.86</span></td></tr>
-              <tr><th scope="row">HG-DAgger</th><td class="val-muted">80.21</td><td class="val-teal">82.14</td><td><span class="delta-pill">+1.93</span></td></tr>
-              <tr><th scope="row">DPO+SFT</th><td class="val-muted">62.64</td><td><strong>63.14</strong></td><td><span class="delta-pill">+0.50</span></td></tr>
-              <tr><th scope="row">FlowPRO</th><td><strong>76.07</strong></td><td class="val-muted">71.86</td><td><span class="delta-pill is-neg">−4.21</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       RECAP-CF-LPF VISUAL COMPARISON
+       RECAP-CF-LPF (2-COLUMN EDITORIAL ROWS: LEFT EXPLANATION · RIGHT CHARTS)
        ====================================================================== -->
-  <section class="section" id="refinement">
+  <section class="section section-surface" id="refinement">
     <div class="wrap">
-      <div class="section-header">
-        <span class="section-kicker">Algorithm Development Case Study</span>
-        <h2 class="section-title">RECAP-CF-LPF</h2>
-        <p class="section-lead">Using SimPT, we refine RECAP's advantage labels by combining five-fold cross-fitting (CF) with 1 Hz Butterworth low-pass filtering (LPF).</p>
+      <div class="split-band">
+        <div class="split-copy">
+          <span class="section-kicker">Algorithm Development Case Study</span>
+          <h2 class="section-title">RECAP-CF-LPF</h2>
+          <p class="split-prose">Inspecting value sequences inside SimPT revealed that standard RECAP overfits training trajectories, causing predicted value to rise prematurely before gripper closure (<strong>2.80 s</strong>).</p>
+          <ul class="key-list">
+            <li>
+              <span class="key-tag">5-Fold CF</span>
+              <span>Out-of-fold cross-fitting eliminates in-sample optimism and aligns value rise with actual closure (<strong>3.50–4.00 s</strong>).</span>
+            </li>
+            <li>
+              <span class="key-tag">1 Hz LPF</span>
+              <span>Butterworth low-pass filtering removes local value jitter to produce cleaner advantage labels.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <figure class="figure-plate figure-plate-capped">
+            <button class="figure-canvas" type="button" data-lightbox="static/images/value-predictions.webp" data-title="Fig. 4 — Value Prediction Comparison" data-caption="Fig. 4. Value sequences during grasping in a Place Can Basket recovery trajectory: standard RECAP rises before gripper closure (2.80 s), whereas CF aligns with closure (3.50–4.00 s) and LPF smooths local fluctuations." aria-label="Expand Fig. 4: Value prediction comparison">
+              <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
+              <img src="static/images/value-predictions.webp" alt="Value estimates and grasp timing in a Place Can Basket recovery trajectory." width="2040" height="1650" loading="lazy">
+            </button>
+            <figcaption><strong>Fig. 4 — Value Sequences (Place Can Basket).</strong> Cross-fitting aligns value rise with gripper closure; 1 Hz LPF attenuates local fluctuations.</figcaption>
+          </figure>
+        </div>
       </div>
 
-      <div class="figure-pair">
-        <figure class="figure-plate">
-          <button class="figure-canvas" type="button" data-lightbox="static/images/value-predictions.webp" data-title="Fig. 4 — Value Prediction Comparison" data-caption="Fig. 4. Value sequences during grasping in a Place Can Basket recovery trajectory: standard RECAP rises before gripper closure (2.80 s), whereas CF aligns with closure (3.50–4.00 s) and LPF smooths local fluctuations." aria-label="Expand Fig. 4: Value prediction comparison">
-            <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
-            <img src="static/images/value-predictions.webp" alt="Value estimates and grasp timing in a Place Can Basket recovery trajectory." width="2040" height="1650" loading="lazy">
-          </button>
-          <figcaption><strong>Fig. 4 — Value Sequences (Place Can Basket).</strong> Out-of-fold cross-fitting aligns the value rise with gripper closure (3.50–4.00 s), and 1 Hz LPF attenuates high-frequency fluctuations.</figcaption>
-        </figure>
+      <div class="split-band split-row-gap">
+        <div class="split-copy">
+          <span class="section-kicker">Held-Out Simulation Gain</span>
+          <h3 class="subsection-title">Consistent Gain Across 1,400 Trials</h3>
+          <p class="split-prose">Without modifying policy architecture or training budget, refining RECAP's advantage labels lifts held-out standalone performance across the seven-task suite.</p>
+          <div class="mini-stat-row">
+            <div class="mini-stat">
+              <span class="mini-stat-num">79.36%</span>
+              <span class="mini-stat-label">RECAP-CF-LPF (vs. 76.50% RECAP)</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-num">+2.86 pp</span>
+              <span class="mini-stat-label">95% paired CI: 0.36–5.36 pp</span>
+            </div>
+          </div>
+        </div>
 
-        <figure class="figure-plate">
-          <button class="figure-canvas" type="button" data-lightbox="static/images/heldout-refinement.webp" data-title="Held-Out Evaluation — RECAP vs. RECAP-CF-LPF" data-caption="Held-out evaluation across 1,400 simulation trials per variant: RECAP-CF-LPF improves mean success from 76.50% to 79.36% (+2.86 pp; 95% paired-bootstrap CI: 0.36–5.36)." aria-label="Expand held-out RECAP comparison">
-            <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
-            <img src="static/images/heldout-refinement.webp" alt="Held-out task success rates comparing standard RECAP and RECAP-CF-LPF." width="1360" height="980" loading="lazy">
-          </button>
-          <figcaption><strong>Held-Out Simulation Results (1,400 Trials / Variant).</strong> Mean success increases from <strong>76.50% to 79.36%</strong> (<strong>+2.86 pp</strong>; 95% paired-bootstrap CI: 0.36–5.36).</figcaption>
-        </figure>
+        <div class="split-media">
+          <figure class="figure-plate figure-plate-capped">
+            <button class="figure-canvas" type="button" data-lightbox="static/images/heldout-refinement.webp" data-title="Held-Out Evaluation — RECAP vs. RECAP-CF-LPF" data-caption="Held-out evaluation across 1,400 simulation trials per variant: RECAP-CF-LPF improves mean success from 76.50% to 79.36% (+2.86 pp; 95% paired-bootstrap CI: 0.36–5.36)." aria-label="Expand held-out RECAP comparison">
+              <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
+              <img src="static/images/heldout-refinement.webp" alt="Held-out task success rates comparing standard RECAP and RECAP-CF-LPF." width="1360" height="980" loading="lazy">
+            </button>
+            <figcaption><strong>Held-Out Simulation Results (1,400 Trials / Variant).</strong> RECAP vs. RECAP-CF-LPF across seven RoboTwin tasks.</figcaption>
+          </figure>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       REAL-ROBOT VALIDATION (VIDEO + 4 REAL STAGE PHOTOS + COMPACT METRICS)
+       REAL-ROBOT VALIDATION (2-COLUMN METRICS LEFT · VIDEO RIGHT + 4 STAGE PHOTOS)
        ====================================================================== -->
   <section class="dark-band" id="real-robot">
     <div class="wrap">
-      <div class="section-header">
-        <span class="section-kicker">Real-Robot Validation</span>
-        <h2 class="section-title">Bimanual Ethernet Cable Insertion</h2>
-        <p class="section-lead">Evaluating RECAP and RECAP-CF-LPF on two AgileX PiPER arms trained on 1,672 shared trajectories (200 demos, 802 interventions, 670 autonomous rollouts).</p>
-      </div>
+      <div class="split-band split-video">
+        <div class="split-copy">
+          <span class="section-kicker">Real-Robot Validation</span>
+          <h2 class="section-title">Bimanual Ethernet Cable Insertion</h2>
+          <p class="split-prose split-prose-dark">Evaluated on two AgileX PiPER arms trained on 1,672 shared trajectories (200 demos, 802 human interventions, 670 autonomous rollouts) across 25 matched scenarios.</p>
 
-      <div class="real-video-card">
-        <video controls playsinline preload="none" poster="static/images/real-robot-poster.jpg" width="1280" height="720" aria-label="Real-robot Ethernet cable insertion task demonstration">
-          <source src="static/videos/ethernet-insertion.mp4" type="video/mp4">
-          Your browser does not support embedded video. <a href="static/videos/ethernet-insertion.mp4">Download the video.</a>
-        </video>
+          <div class="real-results-stack" aria-label="25-scenario real-robot comparison">
+            <div class="real-result-card">
+              <div class="real-result-top">
+                <span class="real-method-name">RECAP</span>
+                <span class="real-sub-stat">Baseline</span>
+              </div>
+              <div class="real-metrics-row">
+                <span class="real-big-num">72%</span>
+                <span class="real-sub-stat">18 / 25 · Progress 59 / 75</span>
+              </div>
+              <div class="dark-bar-track"><div class="dark-bar-fill" style="width: 72%"></div></div>
+            </div>
+
+            <div class="real-result-card is-highlight">
+              <div class="real-result-top">
+                <span class="real-method-name">RECAP-CF-LPF</span>
+                <span class="real-gain-badge">+24 pp · 72 / 75</span>
+              </div>
+              <div class="real-metrics-row">
+                <span class="real-big-num">96%</span>
+                <span class="real-sub-stat">24 / 25 · Progress 72 / 75</span>
+              </div>
+              <div class="dark-bar-track"><div class="dark-bar-fill" style="width: 96%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-media">
+          <div class="real-video-card">
+            <video controls playsinline preload="none" poster="static/images/real-robot-poster.jpg" width="1280" height="720" aria-label="Real-robot Ethernet cable insertion task demonstration">
+              <source src="static/videos/ethernet-insertion.mp4" type="video/mp4">
+              Your browser does not support embedded video. <a href="static/videos/ethernet-insertion.mp4">Download the video.</a>
+            </video>
+          </div>
+        </div>
       </div>
 
       <!-- Fig. 6: Real 4-stage photo filmstrip -->
@@ -543,32 +647,6 @@
           </button>
           <figcaption><span>Insertion</span><span class="real-stage-score">Score 3</span></figcaption>
         </figure>
-      </div>
-
-      <div class="real-results-grid" aria-label="25-scenario real-robot comparison">
-        <div class="real-result-card">
-          <div class="real-result-top">
-            <span class="real-method-name">RECAP</span>
-            <span class="real-sub-stat">Baseline</span>
-          </div>
-          <div class="real-metrics-row">
-            <span class="real-big-num">72%</span>
-            <span class="real-sub-stat">18 / 25 scenarios · Progress 59 / 75</span>
-          </div>
-          <div class="dark-bar-track"><div class="dark-bar-fill" style="width: 72%"></div></div>
-        </div>
-
-        <div class="real-result-card is-highlight">
-          <div class="real-result-top">
-            <span class="real-method-name">RECAP-CF-LPF</span>
-            <span class="real-gain-badge">+24 pp · 72 / 75 progress</span>
-          </div>
-          <div class="real-metrics-row">
-            <span class="real-big-num">96%</span>
-            <span class="real-sub-stat">24 / 25 scenarios · Progress 72 / 75</span>
-          </div>
-          <div class="dark-bar-track"><div class="dark-bar-fill" style="width: 96%"></div></div>
-        </div>
       </div>
     </div>
   </section>
@@ -631,18 +709,27 @@ input{width:46px;text-align:center}select{max-width:124px}#toolbar .divider{widt
   </section>
 
   <!-- ======================================================================
-       BIBTEX
+       BIBTEX (2-COLUMN: LEFT LABEL · RIGHT CODE BLOCK)
        ====================================================================== -->
   <section class="section" id="bibtex">
-    <div class="wrap-narrow">
-      <div class="cite-card">
-        <div class="cite-head">
-          <span class="cite-head-meta">BibTeX · wang2026simpt</span>
-          <button class="copy-btn" type="button" id="copy-bibtex">
-            <span id="copy-label">Copy</span>
-          </button>
+    <div class="wrap">
+      <div class="split-band split-cite">
+        <div class="split-copy">
+          <span class="section-kicker">Citation</span>
+          <h2 class="section-title">Cite SimPT</h2>
+          <p class="split-prose">If you find SimPT or RECAP-CF-LPF useful in your robotics post-training research, please cite the arXiv preprint.</p>
+          <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
         </div>
-        <pre class="cite-pre"><code id="bibtex-code">@article{wang2026simpt,
+
+        <div class="split-media">
+          <div class="cite-card">
+            <div class="cite-head">
+              <span class="cite-head-meta">BibTeX · wang2026simpt</span>
+              <button class="copy-btn" type="button" id="copy-bibtex">
+                <span id="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="cite-pre"><code id="bibtex-code">@article{wang2026simpt,
   title   = {{SimPT}: An Automated Simulation Framework for
              Intervention-Based {VLA} Post-Training},
   author  = {Wang, Caicheng and Ye, Zipeng and Zhou, Zhexuan and
@@ -651,8 +738,9 @@ input{width:46px;text-align:center}select{max-width:124px}#toolbar .divider{widt
   year    = {2026},
   url     = {https://arxiv.org/abs/2610.29161}
 }</code></pre>
+          </div>
+        </div>
       </div>
-      <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
     </div>
   </section>
 </main>
