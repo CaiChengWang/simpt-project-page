@@ -2,7 +2,103 @@
 
 (() => {
   /* ========================================================================
-     1. Interactive Lift Pot Progress Graph & Rollback Studio
+     1. Interactive Unified Buffer -> Multi-Algorithm Testbed Explorer
+     ======================================================================== */
+  const ALGOS = {
+    hg_dagger: {
+      family: "Interactive Imitation Learning",
+      score: "Held-out 7-task mean: 82.14%",
+      title: "HG-DAgger — Direct Expert Correction Supervision",
+      desc: "Aggregates expert recovery segments with initial demonstrations and updates the π0.5 flow policy via behavior cloning, without conditioning on autonomous rollout outcomes.",
+      insight: "<strong>Diagnostic takeaway in SimPT:</strong> Achieves the highest 7-task mean (82.14%, best on 5/7 tasks) because expert actions provide clean, direct supervision—serving as a strong reference when debugging autonomous-experience learners.",
+      segments: {
+        d_succ: { state: "is-unused", role: "Not used" },
+        d_fail: { state: "is-unused", role: "Not used" },
+        d_corr: { state: "is-used", role: "Direct BC supervision" },
+        paired: { state: "is-unused", role: "Not required" },
+      },
+    },
+    recap: {
+      family: "Value-Based RL Post-Training",
+      score: "76.50% → 79.36% (RECAP-CF-LPF)",
+      title: "RECAP — Advantage-Conditioned Policy Learning",
+      desc: "Trains a value critic on successful and failed trajectories to compute return advantages, then conditions policy training on advantage indicators across autonomous and recovered paths.",
+      insight: "<strong>Diagnostic takeaway in SimPT:</strong> Gains +9.86 pp when switched from Naive to PG data (66.64% → 76.50%), while value-curve inspection exposes small-data overfitting and frame jitter—leading directly to RECAP-CF-LPF (79.36% sim, 96% real).",
+      segments: {
+        d_succ: { state: "is-used", role: "Value + policy training" },
+        d_fail: { state: "is-used-amber", role: "Value failure supervision" },
+        d_corr: { state: "is-used", role: "Positive advantage segments" },
+        paired: { state: "is-used", role: "Complete τ⁺ trajectories" },
+      },
+    },
+    flowpro: {
+      family: "Proximal Preference Optimization",
+      score: "Held-out 7-task mean: 71.86%",
+      title: "FlowPRO — Regularized Flow-Matching Preference Learning",
+      desc: "Constructs preference pairs from failed rollouts and corrective trajectories without a separate value critic, adding a proximal regularizer to constrain implicit reward magnitudes.",
+      insight: "<strong>Diagnostic takeaway in SimPT:</strong> Proximal regularization stabilizes training (+8.72 pp over DPO+SFT, best on Beat Block Hammer), while revealing that interpolating toward recovery chunks ignores object contact feasibility at failure states.",
+      segments: {
+        d_succ: { state: "is-unused", role: "Not required" },
+        d_fail: { state: "is-used-amber", role: "Rejected suffix τ⁻_≥t" },
+        d_corr: { state: "is-used", role: "Preferred recovery target" },
+        paired: { state: "is-used", role: "Preference pairs (τ⁻, τ⁺)" },
+      },
+    },
+    dpo_sft: {
+      family: "Direct Preference Optimization",
+      score: "Held-out 7-task mean: 63.14%",
+      title: "DPO+SFT — Flow-Matching DPO with SFT Regularization",
+      desc: "Combines a flow-matching direct preference optimization objective over failure–correction pairs with a supervised fine-tuning loss on positive trajectories.",
+      insight: "<strong>Diagnostic takeaway in SimPT:</strong> Performs strongly on Place Empty Cup, but without proximal reward regularization falls below the 67.29% SFT parent overall—highlighting how sensitive preference objectives are to reward hacking.",
+      segments: {
+        d_succ: { state: "is-unused", role: "Not required" },
+        d_fail: { state: "is-used-amber", role: "Rejected suffix τ⁻_≥t" },
+        d_corr: { state: "is-used", role: "Preferred SFT + DPO target" },
+        paired: { state: "is-used", role: "Preference pairs (τ⁻, τ⁺)" },
+      },
+    },
+  };
+
+  const algoTabs = [...document.querySelectorAll(".algo-tab")];
+  const algoFamily = document.getElementById("algo-family");
+  const algoScore = document.getElementById("algo-score");
+  const algoTitle = document.getElementById("algo-title");
+  const algoDesc = document.getElementById("algo-desc");
+  const algoInsight = document.getElementById("algo-insight");
+
+  function renderAlgo(key) {
+    const cfg = ALGOS[key];
+    if (!cfg) return;
+    algoTabs.forEach(tab => {
+      const active = tab.dataset.algo === key;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    algoFamily.textContent = cfg.family;
+    algoScore.textContent = cfg.score;
+    algoTitle.textContent = cfg.title;
+    algoDesc.textContent = cfg.desc;
+    algoInsight.innerHTML = cfg.insight;
+
+    Object.entries(cfg.segments).forEach(([segKey, segInfo]) => {
+      const box = document.querySelector(`[data-seg="${segKey}"]`);
+      const role = document.querySelector(`[data-seg-role="${segKey}"]`);
+      if (box) {
+        box.className = `buffer-segment ${segInfo.state}`;
+      }
+      if (role) {
+        role.textContent = segInfo.role;
+      }
+    });
+  }
+
+  algoTabs.forEach(tab => {
+    tab.addEventListener("click", () => renderAlgo(tab.dataset.algo));
+  });
+  renderAlgo("recap");
+
+  /* ========================================================================
+     2. Interactive Lift Pot Progress Graph & Rollback Studio
      ======================================================================== */
   const STAGES = {
     s0: {
@@ -145,7 +241,7 @@
       pill: "ROLLBACK · RECOVERED",
       pillTone: "is-teal",
       title: "Snapshot σ_3 Restored → CuRobo Suffix Recovery",
-      desc: "SimPT restores simulator state σ_3 (Bimanual Grasp) and invokes the CuRobo programmatic expert to finish lifting cleanly—eliminating blind fixed-interval retries (−75.0% attempts across 7 tasks).",
+      desc: "SimPT restores simulator state σ_3 (Bimanual Grasp) and invokes the CuRobo programmatic expert to finish lifting cleanly—producing automated corrective trajectories without human takeover.",
       predicate: "Restored σ_3 ∈ B_t → CuRobo suffix τᴱ_t succeeded (1.21 attempts/rec on Lift Pot)",
       visitedNodes: ["s0", "s1l", "s1r", "s2", "ok"],
       visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3"],
@@ -264,11 +360,10 @@
     renderStage("s0");
   });
 
-  // Start on the signature Rollback Recovered view so first impression communicates SimPT immediately.
   renderStage("rollback_recover");
 
   /* ========================================================================
-     2. Table I Detail Mode Toggle (All 7 Tasks vs. Aggregate Only)
+     3. Table I Detail Mode Toggle (Aggregate Summary default / All 7 Tasks)
      ======================================================================== */
   const modeButtons = [...document.querySelectorAll("[data-table-mode]")];
   const detailRows = [...document.querySelectorAll("#recovery-table [data-detail-row]")];
@@ -282,7 +377,7 @@
   });
 
   /* ========================================================================
-     3. High-Resolution Figure Lightbox (Zero External Dependencies)
+     4. High-Resolution Figure Lightbox
      ======================================================================== */
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
@@ -327,7 +422,7 @@
   });
 
   /* ========================================================================
-     4. Embedded PDF Reader Height Expander
+     5. Embedded PDF Reader Height Expander
      ======================================================================== */
   const togglePdfBtn = document.getElementById("toggle-pdf-height");
   const pdfFrame = document.getElementById("paper-pdf-frame");
@@ -338,7 +433,7 @@
   });
 
   /* ========================================================================
-     5. BibTeX Clipboard Copy
+     6. BibTeX Clipboard Copy
      ======================================================================== */
   const copyButton = document.getElementById("copy-bibtex");
   const copyLabel = document.getElementById("copy-label");
@@ -369,7 +464,7 @@
   });
 
   /* ========================================================================
-     6. Mutually Exclusive Video Playback
+     7. Mutually Exclusive Video Playback
      ======================================================================== */
   const videos = [...document.querySelectorAll("video")];
   videos.forEach(video => {
@@ -381,7 +476,7 @@
   });
 
   /* ========================================================================
-     7. Scroll-Spy Active Navigation Highlight
+     8. Scroll-Spy Active Navigation Highlight
      ======================================================================== */
   const navLinks = [...document.querySelectorAll(".nav-links a")];
   const sections = navLinks

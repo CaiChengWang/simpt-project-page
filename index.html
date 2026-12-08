@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SimPT: An Automated Simulation Framework for Intervention-Based VLA Post-Training</title>
-  <meta name="description" content="SimPT automates intervention-based VLA post-training in simulation via an Agent-Compiled Progress Graph, enabling systematic algorithm development and real-robot validation.">
+  <meta name="description" content="SimPT is an automated simulation framework for developing, benchmarking, and debugging human-in-the-loop (HIL) VLA post-training algorithms before real-robot deployment.">
   <meta name="author" content="Caicheng Wang, Zipeng Ye, Zhexuan Zhou, Zilong Huang, Xi Zhang, Yuchen Xie">
   <meta name="theme-color" content="#102438">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SimPT: An Automated Simulation Framework for Intervention-Based VLA Post-Training">
-  <meta property="og:description" content="Agent-Compiled Progress Graph recovery (-75.0% attempts, 98.9% recovery), systematic 7-task RoboTwin VLA post-training benchmarks, and RECAP-CF-LPF validated on real AgileX PiPER hardware (72% to 96%).">
+  <meta property="og:description" content="Develop, compare, and debug HIL VLA post-training algorithms in a repeatable simulation loop—then transfer validated refinements directly to real robots.">
   <meta property="og:image" content="static/images/framework.webp">
   <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
   <link rel="stylesheet" href="static/css/fonts.css">
@@ -27,10 +27,10 @@
     </a>
     <nav aria-label="Page sections">
       <ul class="nav-links">
-        <li><a href="#abstract">Abstract</a></li>
-        <li><a href="#method">Progress Graph</a></li>
+        <li><a href="#abstract">Why SimPT</a></li>
+        <li><a href="#method">Framework</a></li>
         <li><a href="#results">Benchmarks</a></li>
-        <li><a href="#refinement">RECAP-CF-LPF</a></li>
+        <li><a href="#refinement">Case Study</a></li>
         <li><a href="#real-robot">Real Robot</a></li>
         <li><a href="#paper">Paper</a></li>
         <li><a href="#bibtex">Cite</a></li>
@@ -45,7 +45,7 @@
 
 <main id="main-content">
   <!-- ======================================================================
-       HERO & PRECISION IMPACT STRIP
+       HERO & 4-STAGE FRAMEWORK CAPABILITIES STRIP
        ====================================================================== -->
   <section class="hero" id="top">
     <div class="wrap hero-inner">
@@ -61,7 +61,7 @@
       </h1>
 
       <p class="hero-subtitle">
-        Closing the loop from automated progress-aware failure recovery in simulation to real-robot human-in-the-loop VLA post-training.
+        Develop, benchmark, and debug human-in-the-loop (HIL) VLA post-training algorithms in a repeatable simulation loop—before spending human teleoperation and real-robot hours.
       </p>
 
       <div class="author-list" aria-label="Authors">
@@ -102,26 +102,26 @@
         </a>
       </div>
 
-      <div class="kpi-strip" aria-label="Headline experimental findings">
-        <div class="kpi-cell">
-          <span class="kpi-eyebrow">Recovery Search</span>
-          <span class="kpi-value is-teal">−75.0%</span>
-          <span class="kpi-detail">3,781 → 945 expert attempts across 7 RoboTwin tasks</span>
+      <div class="stage-strip" aria-label="SimPT four-stage HIL development loop">
+        <div class="stage-cell">
+          <span class="stage-tag">01 · Automated HIL</span>
+          <span class="stage-heading">No Human Takeover</span>
+          <span class="stage-detail">Agent-Compiled Progress Graph + CuRobo suffix recovery collect corrective trajectories automatically.</span>
         </div>
-        <div class="kpi-cell">
-          <span class="kpi-eyebrow">Recovery Success</span>
-          <span class="kpi-value">98.9%</span>
-          <span class="kpi-detail">Up from 93.4% fixed-interval; 1.79 attempts per recovery</span>
+        <div class="stage-cell">
+          <span class="stage-tag is-brand">02 · Controlled Testbed</span>
+          <span class="stage-heading">4 Families, 1 Buffer</span>
+          <span class="stage-detail">Compare HG-DAgger, RECAP, FlowPRO, and DPO+SFT fairly on identical data across 7 RoboTwin tasks.</span>
         </div>
-        <div class="kpi-cell">
-          <span class="kpi-eyebrow">Sim Refinement</span>
-          <span class="kpi-value is-amber">79.36%</span>
-          <span class="kpi-detail">RECAP-CF-LPF (+2.86 pp over 76.50%, 1,400 held-out trials)</span>
+        <div class="stage-cell">
+          <span class="stage-tag is-amber">03 · Debug &amp; Refine</span>
+          <span class="stage-heading">Iterate on Fixed Seeds</span>
+          <span class="stage-detail">Diagnose failure modes (e.g., value overfitting &amp; jitter) and verify standalone on 1,400 held-out trials.</span>
         </div>
-        <div class="kpi-cell">
-          <span class="kpi-eyebrow">Real-Robot HIL</span>
-          <span class="kpi-value is-teal">96%</span>
-          <span class="kpi-detail">24 / 25 AgileX PiPER Ethernet insertions (up from 72%)</span>
+        <div class="stage-cell">
+          <span class="stage-tag">04 · Sim-to-Real Proof</span>
+          <span class="stage-heading">Transfers to Hardware</span>
+          <span class="stage-detail">Refinement developed in SimPT (RECAP-CF-LPF) lifts real AgileX PiPER insertion from 72% to 96%.</span>
         </div>
       </div>
     </div>
@@ -147,61 +147,57 @@
         </video>
       </div>
       <p class="video-caption">
-        <strong>From policy failure to corrective experience.</strong> SimPT automates rollout execution, progress-aware snapshot rollback, CuRobo expert recovery, and controlled standalone evaluation for VLA post-training.
+        <strong>From costly real-robot trial-and-error to a repeatable simulation loop.</strong> SimPT integrates automated failure recovery, unified post-training buffers, and standalone evaluation to accelerate HIL algorithm development.
       </p>
     </div>
   </section>
 
   <!-- ======================================================================
-       ABSTRACT & CORE CONTRIBUTIONS
+       MOTIVATION & ABSTRACT: WHY SIMULATE HIL POST-TRAINING?
        ====================================================================== -->
   <section class="section section-surface" id="abstract">
     <div class="wrap">
       <div class="section-header is-left">
-        <span class="section-kicker">01 · Overview</span>
-        <h2 class="section-title">Abstract &amp; Core Contributions</h2>
+        <span class="section-kicker">01 · Motivation &amp; Abstract</span>
+        <h2 class="section-title">Why Build a Simulation Workbench for HIL Post-Training?</h2>
       </div>
       <div class="abstract-grid">
         <div class="abstract-body">
           <p>Human-in-the-loop (HIL) post-training improves vision–language–action (VLA) policies through expert corrections, but costly human supervision and repeated real-robot evaluation limit algorithm exploration and development. We introduce <strong>SimPT (Simulation-based Post-Training)</strong>, a simulation framework that automates intervention-based VLA post-training by integrating policy rollouts, corrective data collection, policy training, and standalone evaluation. To automatically determine intervention timing and recovery strategies, we develop an <strong>Agent-Compiled Progress Graph</strong> that tracks task progress using privileged simulator state and retains stable snapshots during policy execution. After a rollout fails, a CuRobo-based expert attempts recovery from these snapshots, starting at more advanced task stages and falling back to earlier ones as needed to generate corrective trajectories. We implement and compare four post-training methods—RECAP, HG-DAgger, DPO+SFT, and FlowPRO—across seven RoboTwin manipulation tasks. Relative to a fixed-interval snapshot baseline, the Progress Graph reduces recovery attempts by 75.0% and increases recovery success from 93.4% to 98.9%. Using SimPT, we develop <strong>RECAP-CF-LPF</strong>, a refinement of RECAP that combines cross-fitting and low-pass filtering of value predictions. This refinement increases the overall success rate from 76.50% to 79.36% in held-out simulation trials. In real-robot HIL post-training, it increases the success rate from 72% to 96% across 25 scenarios of an Ethernet cable-insertion task. These results demonstrate the utility of SimPT for exploring and developing VLA post-training algorithms.</p>
         </div>
 
-        <div class="pillars-list" aria-label="Core contributions">
-          <article class="pillar-card">
-            <span class="pillar-num">01</span>
-            <div>
-              <h3>End-to-End Automated HIL Loop</h3>
-              <p>Unifies closed-loop VLA rollouts, rollback recovery, unified post-training buffers, and standalone held-out evaluation across 1,400 fixed seeds per method.</p>
-            </div>
-          </article>
-          <article class="pillar-card">
-            <span class="pillar-num">02</span>
-            <div>
-              <h3>Agent-Compiled Progress Graph</h3>
-              <p>Compiled and statically validated automatically (100% / 21 of 21 candidates, 8.0 min avg/task), then calibrated on expert demos to run zero-VLM deterministic checks at runtime.</p>
-            </div>
-          </article>
-          <article class="pillar-card">
-            <span class="pillar-num">03</span>
-            <div>
-              <h3>Sim-to-Real Algorithm Discovery</h3>
-              <p>Diagnostic failure analysis in SimPT yields RECAP-CF-LPF, lifting held-out simulation by +2.86 pp and real-robot Ethernet insertion from 72% to 96%.</p>
-            </div>
-          </article>
+        <div class="contrast-stack" aria-label="Comparison between real-robot HIL iteration and SimPT">
+          <div class="contrast-card">
+            <div class="contrast-eyebrow">Developing HIL Algorithms on Real Robots</div>
+            <ul class="contrast-list">
+              <li><span class="contrast-mark">×</span><span>Every experiment requires hours of manual teleoperation takeovers to gather corrections.</span></li>
+              <li><span class="contrast-mark">×</span><span>Environmental drift and physical reset variance make side-by-side method comparisons noisy.</span></li>
+              <li><span class="contrast-mark">×</span><span>High hardware cost discourages ablating objectives, labels, or hyperparameters systematically.</span></li>
+            </ul>
+          </div>
+
+          <div class="contrast-card is-simpt">
+            <div class="contrast-eyebrow">Developing HIL Algorithms Inside SimPT</div>
+            <ul class="contrast-list">
+              <li><span class="contrast-mark">✓</span><span>Automated snapshot rollback and CuRobo recovery collect interventions without human takeover.</span></li>
+              <li><span class="contrast-mark">✓</span><span>A single shared buffer feeds BC, value-based RL, and preference methods on identical episodes.</span></li>
+              <li><span class="contrast-mark">✓</span><span>Standalone evaluation on 1,400 fixed held-out seeds enables rapid diagnose–refine–verify cycles before real-robot deployment.</span></li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       FRAMEWORK & INTERACTIVE PROGRESS GRAPH STUDIO
+       THE SIMPT FRAMEWORK: UNIFIED BUFFER + PROGRESS GRAPH AUTOMATION
        ====================================================================== -->
   <section class="section" id="method">
     <div class="wrap">
       <div class="section-header">
-        <span class="section-kicker">02 · Methodology</span>
-        <h2 class="section-title">Framework &amp; Agent-Compiled Progress Graph</h2>
-        <p class="section-lead">Collect corrective experience without human takeover, compare post-training recipes on identical data, and validate policies standalone under fixed seeds.</p>
+        <span class="section-kicker">02 · The SimPT Framework</span>
+        <h2 class="section-title">An End-to-End Loop for HIL Algorithm Development</h2>
+        <p class="section-lead">SimPT connects automated simulated intervention collection, multi-algorithm post-training on a unified buffer, and controlled standalone evaluation.</p>
       </div>
 
       <figure class="figure-plate">
@@ -209,19 +205,80 @@
           <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
           <img src="static/images/framework.webp" alt="SimPT framework: Progress Graph construction, simulated corrective data collection, algorithm development, and simulation and real-robot evaluation." width="4200" height="2799" loading="lazy">
         </button>
-        <figcaption><strong>Fig. 1 — System Architecture.</strong> (A) An agent compiles and validates the Progress Graph and calibrates thresholds on simulated expert trajectories. (B) Stable snapshots enable CuRobo recovery after rollout failure, yielding paired trajectories. (C–D) Controlled experiments guide algorithmic refinements validated on both simulation and physical hardware.</figcaption>
+        <figcaption><strong>Fig. 1 — The SimPT Closed Development Loop.</strong> (A–B) Automated Progress Graph monitoring and snapshot-restore recovery populate a shared rollouts-and-corrections buffer without human intervention. (C) Researchers implement, compare, and iteratively refine diverse HIL post-training recipes on fixed seeds. (D) Validated improvements transfer directly to real-robot HIL post-training.</figcaption>
       </figure>
 
+      <!-- INTERACTIVE WORKBENCH #1: UNIFIED BUFFER -> MULTI-ALGORITHM EXPLORER -->
       <div class="subsection-header">
-        <h3 class="subsection-title">Interactive Progress Graph &amp; Rollback Explorer</h3>
-        <span class="subsection-meta">Case study: Lift Pot · Click any stage or simulate grasp-loss rollback</span>
+        <h3 class="subsection-title">One Unified Buffer, Multiple HIL Algorithm Families</h3>
+        <span class="subsection-meta">Eq. (3)–(4) · Select an algorithm to see how it consumes D = D_succ ∪ D_fail ∪ D_corr</span>
       </div>
 
-      <!-- SIGNATURE INTERACTIVE ELEMENT -->
+      <div class="algo-workbench" id="algo-workbench">
+        <div class="algo-workbench-head">
+          <div class="pg-studio-title">
+            <span class="pg-studio-eyebrow">Algorithm Testbed Explorer · Section III-D &amp; IV-C</span>
+            <h4>How Different HIL Methods Use the Same SimPT Experience Buffer</h4>
+          </div>
+          <div class="algo-tabs" role="tablist" aria-label="Post-training algorithm families">
+            <button class="algo-tab is-active" type="button" role="tab" aria-selected="true" data-algo="hg_dagger">HG-DAgger</button>
+            <button class="algo-tab" type="button" role="tab" aria-selected="false" data-algo="recap">RECAP</button>
+            <button class="algo-tab" type="button" role="tab" aria-selected="false" data-algo="flowpro">FlowPRO</button>
+            <button class="algo-tab" type="button" role="tab" aria-selected="false" data-algo="dpo_sft">DPO+SFT</button>
+          </div>
+        </div>
+
+        <div class="algo-workbench-body" aria-live="polite">
+          <div class="buffer-col">
+            <div class="buffer-col-label">Shared SimPT Data Buffer (240 Collection Seeds / Task)</div>
+            <div class="buffer-segment is-unused" data-seg="d_succ">
+              <span class="buffer-seg-code">D_succ</span>
+              <span class="buffer-seg-role" data-seg-role="d_succ">Not used</span>
+            </div>
+            <div class="buffer-segment is-unused" data-seg="d_fail">
+              <span class="buffer-seg-code">D_fail (τ⁻)</span>
+              <span class="buffer-seg-role" data-seg-role="d_fail">Not used</span>
+            </div>
+            <div class="buffer-segment is-used" data-seg="d_corr">
+              <span class="buffer-seg-code">D_corr (τᴱ_t)</span>
+              <span class="buffer-seg-role" data-seg-role="d_corr">Direct BC supervision</span>
+            </div>
+            <div class="buffer-segment is-unused" data-seg="paired">
+              <span class="buffer-seg-code">Paired (τ⁻, τ⁺ = τ⁻_&lt;t ⊕ τᴱ_t)</span>
+              <span class="buffer-seg-role" data-seg-role="paired">Not required</span>
+            </div>
+          </div>
+
+          <div class="algo-detail-panel">
+            <div>
+              <div class="algo-detail-top">
+                <span class="algo-family-chip" id="algo-family">Interactive Imitation Learning</span>
+                <span class="algo-score-pill" id="algo-score">Held-out 7-task mean: 82.14%</span>
+              </div>
+              <h4 id="algo-title" style="margin-top: 0.65rem;">HG-DAgger — Direct Expert Correction Supervision</h4>
+              <p id="algo-desc" style="margin-top: 0.45rem;">Aggregates expert recovery segments with initial demonstrations and updates the π0.5 flow policy via behavior cloning, ignoring autonomous rollout outcomes.</p>
+            </div>
+            <div class="algo-insight-callout" id="algo-insight">
+              <strong>Diagnostic takeaway in SimPT:</strong> Achieves the highest 7-task mean (82.14%, best on 5/7 tasks) because expert actions provide clean, direct supervision—serving as a strong upper reference when debugging autonomous-experience learners.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENABLING AUTOMATION LAYER: PROGRESS GRAPH -->
+      <div class="subsection-header">
+        <h3 class="subsection-title">Automating Intervention Without Humans: Agent-Compiled Progress Graph</h3>
+        <span class="subsection-meta">Enabling mechanism · Click any stage or simulate grasp-loss rollback</span>
+      </div>
+
+      <p style="margin: 0 0 1.35rem; color: var(--muted); max-width: 820px;">
+        Automating HIL data collection in simulation requires solving two problems without human supervision: <strong>where</strong> along a failed rollout to restore, and <strong>how</strong> a programmatic expert should finish the task. SimPT solves both by compiling task specifications into a deterministic Progress Graph (100% static validation across 21/21 candidates, 8.0 min avg/task) that tracks stages and retains stable snapshots at runtime with zero VLM overhead.
+      </p>
+
       <div class="pg-studio" id="pg-studio">
         <div class="pg-studio-head">
           <div class="pg-studio-title">
-            <span class="pg-studio-eyebrow">Live State-Machine Walkthrough · Fig. 2</span>
+            <span class="pg-studio-eyebrow">Interactive State-Machine Walkthrough · Lift Pot (Fig. 2)</span>
             <h4>Progress-Aware Snapshot Retention &amp; Suffix Recovery</h4>
           </div>
           <div class="pg-controls">
@@ -356,16 +413,16 @@
         <figcaption><strong>Fig. 2 — Lift Pot Progress Graph.</strong> Representative frames illustrate task stages; during collection, deterministic state predicates track progression (solid) and regression (dashed orange) to retain stable stage snapshots.</figcaption>
       </figure>
 
-      <!-- Table I with All 7 Tasks + Summary Toggle -->
+      <!-- Table I framed as Automated Collection Reliability Validation -->
       <div class="table-card">
         <div class="table-card-head">
           <div>
-            <h4 class="table-card-title">Table I · Recovery Search Efficiency Across Seven RoboTwin Tasks</h4>
-            <p class="table-card-sub">Fixed-interval Naive (N) vs. Progress Graph (PG) using the same parent SFT policy, seeds, and CuRobo expert.</p>
+            <h4 class="table-card-title">Table I · Validating Automated Recovery Collection Across Seven RoboTwin Tasks</h4>
+            <p class="table-card-sub">Compared with fixed-interval snapshots (Naive), Progress Graph keeps automated collection reliable (98.9% recovery) with 75.0% fewer CuRobo retries.</p>
           </div>
           <div class="segmented" role="group" aria-label="Table detail view">
-            <button type="button" class="is-active" data-table-mode="all">All 7 Tasks</button>
-            <button type="button" data-table-mode="summary">Aggregate Only</button>
+            <button type="button" class="is-active" data-table-mode="summary">Aggregate Summary</button>
+            <button type="button" data-table-mode="all">All 7 Tasks</button>
           </div>
         </div>
 
@@ -377,13 +434,13 @@
                 <th scope="col">Naive Attempts ↓</th>
                 <th scope="col">PG Attempts ↓</th>
                 <th scope="col">Reduction</th>
-                <th scope="col" class="mini-bar-cell">Relative Effort</th>
+                <th scope="col" class="mini-bar-cell">Relative Search</th>
                 <th scope="col">Attempts / Rec. ↓</th>
                 <th scope="col">Recovery Success ↑</th>
               </tr>
             </thead>
             <tbody>
-              <tr data-detail-row>
+              <tr data-detail-row class="is-hidden-row">
                 <th scope="row">Lift Pot</th>
                 <td class="val-muted">238</td>
                 <td class="val-teal">63</td>
@@ -392,7 +449,7 @@
                 <td><span class="val-muted">4.58 →</span> <strong>1.21</strong></td>
                 <td><span class="val-muted">96.3% →</span> <strong>96.3%</strong></td>
               </tr>
-              <tr data-detail-row>
+              <tr data-detail-row class="is-hidden-row">
                 <th scope="row">Move Can Pot</th>
                 <td class="val-muted">180</td>
                 <td class="val-teal">87</td>
@@ -401,7 +458,7 @@
                 <td><span class="val-muted">3.46 →</span> <strong>1.55</strong></td>
                 <td><span class="val-muted">94.5% →</span> <strong class="val-teal">96.6%</strong></td>
               </tr>
-              <tr data-detail-row>
+              <tr data-detail-row class="is-hidden-row">
                 <th scope="row">Place Empty Cup</th>
                 <td class="val-muted">89</td>
                 <td class="val-teal">46</td>
@@ -410,7 +467,7 @@
                 <td><span class="val-muted">2.70 →</span> <strong>1.12</strong></td>
                 <td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td>
               </tr>
-              <tr data-detail-row>
+              <tr data-detail-row class="is-hidden-row">
                 <th scope="row">Beat Block Hammer</th>
                 <td class="val-muted">76</td>
                 <td class="val-teal">66</td>
@@ -419,7 +476,7 @@
                 <td><span class="val-muted">1.58 →</span> <strong>1.40</strong></td>
                 <td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td>
               </tr>
-              <tr data-detail-row>
+              <tr data-detail-row class="is-hidden-row">
                 <th scope="row">Place Can Basket</th>
                 <td class="val-muted">1,295</td>
                 <td class="val-teal">345</td>
@@ -428,7 +485,7 @@
                 <td><span class="val-muted">10.88 →</span> <strong>2.72</strong></td>
                 <td><span class="val-muted">93.7% →</span> <strong class="val-teal">100.0%</strong></td>
               </tr>
-              <tr data-detail-row>
+              <tr data-detail-row class="is-hidden-row">
                 <th scope="row">Handover Block</th>
                 <td class="val-muted">1,329</td>
                 <td class="val-teal">192</td>
@@ -437,7 +494,7 @@
                 <td><span class="val-muted">11.87 →</span> <strong>1.63</strong></td>
                 <td><span class="val-muted">83.6% →</span> <strong class="val-teal">98.3%</strong></td>
               </tr>
-              <tr data-detail-row>
+              <tr data-detail-row class="is-hidden-row">
                 <th scope="row">Stack Blocks Two</th>
                 <td class="val-muted">574</td>
                 <td class="val-teal">146</td>
@@ -458,20 +515,20 @@
             </tbody>
           </table>
         </div>
-        <p class="table-footnote">Relative effort bars scale Naive (gray) and Progress Graph (teal) attempt counts. Aggregate metrics use pooled counts over failed policy rollouts; reductions use unrounded paper values.</p>
+        <p class="table-footnote">Independent collections share the same parent SFT policy, 240 prescribed seeds per task, and CuRobo expert. Click <strong>All 7 Tasks</strong> above to inspect per-task recovery breakdowns.</p>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       SIMULATION BENCHMARK COMPARISON
+       CONTROLLED BENCHMARKING & DIAGNOSTIC FINDINGS
        ====================================================================== -->
   <section class="section section-surface" id="results">
     <div class="wrap">
       <div class="section-header">
-        <span class="section-kicker">03 · Simulation Benchmarks</span>
-        <h2 class="section-title">Controlled Post-Training Comparison</h2>
-        <p class="section-lead">Four intervention-based algorithms evaluated standalone on 200 disjoint held-out seeds per task — 1,400 trials per method across seven RoboTwin tasks.</p>
+        <span class="section-kicker">03 · Controlled Algorithm Testbed</span>
+        <h2 class="section-title">Comparing &amp; Diagnosing Four HIL Methods</h2>
+        <p class="section-lead">By fixing the parent checkpoint, collection buffer, training steps (10,000), and 1,400 disjoint evaluation seeds, SimPT exposes concrete behavioral differences across HIL paradigms.</p>
       </div>
 
       <figure class="figure-plate">
@@ -479,14 +536,32 @@
           <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
           <img src="static/images/algorithm-comparison.webp" alt="Success rates for SFT, HG-DAgger, RECAP, DPO plus SFT, and FlowPRO across seven RoboTwin tasks." width="2800" height="1080" loading="lazy">
         </button>
-        <figcaption><strong>Fig. 3 — Seven-Task RoboTwin Comparison.</strong> All post-training methods train for 10,000 steps on identical Progress Graph collection data. Wide gray bars mark seven-task means; whiskers show 95% bootstrap CIs over 200 held-out seeds per task (20,000 resamples). Evaluation executes the VLA policy alone, without the Progress Graph or privileged simulator state.</figcaption>
+        <figcaption><strong>Fig. 3 — Controlled Seven-Task Benchmark.</strong> All post-training methods train on identical Progress Graph collection data and are evaluated standalone (updated VLA only—no Progress Graph, expert, or privileged state). Whiskers indicate 95% bootstrap CIs over 200 held-out seeds per task (20,000 resamples).</figcaption>
       </figure>
+
+      <div class="finding-grid" aria-label="Algorithmic insights uncovered in SimPT">
+        <article class="finding-card">
+          <div class="finding-label">Finding 01 · Interactive BC</div>
+          <h4>HG-DAgger Leads Overall (82.14%)</h4>
+          <p>Direct behavior cloning on expert corrections performs best on 5 of 7 tasks, establishing a clean reference for methods that also learn from autonomous rollouts.</p>
+        </article>
+        <article class="finding-card">
+          <div class="finding-label">Finding 02 · Value-Based RL</div>
+          <h4>RECAP Exposes Value Noise (76.50%)</h4>
+          <p>RECAP improves strongly with PG data (+9.86 pp over Naive), yet lags HG-DAgger because limited data causes value overfitting and noisy advantage labels—directly motivating our refinement.</p>
+        </article>
+        <article class="finding-card">
+          <div class="finding-label">Finding 03 · Preference Learning</div>
+          <h4>Regularization Helps, Interpolation Limits</h4>
+          <p>Proximal regularization lifts FlowPRO (71.86%) above DPO+SFT (63.14%), while synthesizing preferred chunks via interpolation ignores contact feasibility at failure states.</p>
+        </article>
+      </div>
 
       <div class="bench-grid">
         <div class="card">
-          <div class="card-kicker">Held-Out Macro-Average · 1,400 Trials</div>
+          <div class="card-kicker">Held-Out Macro-Average · 1,400 Trials / Method</div>
           <h3>Standalone Policy Success Rate</h3>
-          <p class="card-desc">Comparison of Progress Graph–trained policies alongside the SFT parent and our simulation-developed RECAP-CF-LPF refinement.</p>
+          <p class="card-desc">All methods share the same π0.5 SFT parent (67.29%) and 10,000 post-training steps on Progress Graph data.</p>
           <div class="bar-list">
             <div class="bar-row">
               <span class="bar-name">HG-DAgger</span>
@@ -523,9 +598,9 @@
 
         <div class="card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
           <div style="padding: 1.4rem 1.5rem 0.9rem;">
-            <div class="card-kicker">Table II · Data Collection Ablation</div>
-            <h3>Naive vs. Progress Graph Data</h3>
-            <p class="card-desc" style="margin-bottom: 0;">Downstream 7-task success rate (1,400 held-out trials) when training the same methods on fixed-interval Naive vs. PG recovery trajectories.</p>
+            <div class="card-kicker">Table II · Collection Quality Sensitivity</div>
+            <h3>How Recovery Data Quality Affects Algorithms</h3>
+            <p class="card-desc" style="margin-bottom: 0;">Downstream 7-task success (1,400 held-out trials) trained on fixed-interval Naive vs. Progress Graph recovery datasets.</p>
           </div>
           <div class="table-scroll" style="flex: 1;">
             <table class="data-table">
@@ -565,31 +640,38 @@
               </tbody>
             </table>
           </div>
-          <p class="table-footnote">Higher-quality stage-aligned recoveries from PG raise RECAP by +9.86 pp and HG-DAgger by +1.93 pp.</p>
+          <p class="table-footnote">Stage-aligned PG recoveries improve 3 of 4 methods—raising RECAP across all 7 tasks (+9.86 pp) while surfacing FlowPRO's distinct data sensitivity.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       ALGORITHM DISCOVERY: RECAP-CF-LPF
+       END-TO-END DEBUGGING CASE STUDY: RECAP -> RECAP-CF-LPF
        ====================================================================== -->
   <section class="section" id="refinement">
     <div class="wrap">
       <div class="section-header">
-        <span class="section-kicker">04 · Algorithm Discovery in SimPT</span>
-        <h2 class="section-title">RECAP-CF-LPF: Stabilizing Advantage Labels</h2>
-        <p class="section-lead">Controlled diagnostics in SimPT revealed why RECAP underperformed on limited intervention data—leading directly to a simple, generalizable refinement.</p>
+        <span class="section-kicker">04 · Algorithm Debugging Case Study</span>
+        <h2 class="section-title">Using SimPT to Diagnose &amp; Refine RECAP</h2>
+        <p class="section-lead">To demonstrate SimPT as a practical HIL debugging environment, we inspect RECAP's failure modes in simulation, design RECAP-CF-LPF, and validate the fix before running on hardware.</p>
       </div>
 
-      <div class="insight-pair">
-        <div class="insight-box">
-          <h3>1. Five-Fold Cross-Fitting (CF)</h3>
-          <p>In-sample value critics overfit small recovery sets and spike prematurely before the gripper even closes. Out-of-fold predictions realign value rise with physical grasp closure.</p>
+      <div class="debug-ribbon" aria-label="Three-step SimPT debugging workflow">
+        <div class="debug-step">
+          <div class="debug-step-num">Step 1 · Diagnose in SimPT</div>
+          <h3>Catch Value Overfitting &amp; Jitter</h3>
+          <p>Inspecting value curves on recovery episodes reveals standard RECAP spikes early at 2.80 s—before the gripper even begins closing—and fluctuates across frames.</p>
         </div>
-        <div class="insight-box is-amber">
-          <h3>2. 1 Hz Butterworth Low-Pass Filtering (LPF)</h3>
-          <p>Zero-phase temporal smoothing attenuates high-frequency frame-to-frame prediction jitter before computing n-step advantage labels, stabilizing policy conditioning.</p>
+        <div class="debug-step is-amber">
+          <div class="debug-step-num">Step 2 · Refine Algorithm</div>
+          <h3>Cross-Fitting + 1 Hz Butterworth LPF</h3>
+          <p>Five-fold out-of-fold value prediction (CF) realigns value rise with physical grasp closure; zero-phase 1 Hz Butterworth filtering (LPF) smooths noise before 50-step advantages.</p>
+        </div>
+        <div class="debug-step is-teal">
+          <div class="debug-step-num">Step 3 · Verify on Fixed Seeds</div>
+          <h3>Confirm Gains Before Hardware</h3>
+          <p>Validation rises 81.43% → 85.00% (+3.57 pp on 40 seeds/task); held-out simulation climbs 76.50% → 79.36% (+2.86 pp; 95% CI 0.36–5.36 across 1,400 trials).</p>
         </div>
       </div>
 
@@ -599,15 +681,15 @@
             <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
             <img src="static/images/value-predictions.webp" alt="Value estimates and grasp timing in a Place Can Basket recovery trajectory." width="2040" height="1650" loading="lazy">
           </button>
-          <figcaption><strong>Fig. 4 — Value Trajectory Diagnosis.</strong> On a Place Can Basket recovery trajectory, cross-fitted estimates remove the premature jump at 2.80 s and align with gripper closure (3.50–4.00 s), while LPF smooths local jitter.</figcaption>
+          <figcaption><strong>Fig. 4 — Pinpointing the Bug in Simulation.</strong> On a Place Can Basket recovery trajectory, standard RECAP rises prematurely at 2.80 s; cross-fitting aligns the rise with gripper closure (3.50–4.00 s) and 1 Hz LPF attenuates local fluctuations.</figcaption>
         </figure>
 
         <figure class="figure-plate">
-          <button class="figure-canvas" type="button" data-lightbox="static/images/heldout-refinement.webp" data-title="Held-Out Simulation Gain — RECAP-CF-LPF" data-caption="Held-out evaluation across 1,400 simulation trials per variant: RECAP-CF-LPF lifts overall mean success from 76.50% to 79.36% (+2.86 pp; 95% paired-bootstrap CI: 0.36–5.36)." aria-label="Expand held-out RECAP-CF-LPF comparison">
+          <button class="figure-canvas" type="button" data-lightbox="static/images/heldout-refinement.webp" data-title="Held-Out Simulation Verification — RECAP-CF-LPF" data-caption="Held-out evaluation across 1,400 simulation trials per variant: RECAP-CF-LPF lifts overall mean success from 76.50% to 79.36% (+2.86 pp; 95% paired-bootstrap CI: 0.36–5.36)." aria-label="Expand held-out RECAP-CF-LPF comparison">
             <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
             <img src="static/images/heldout-refinement.webp" alt="Held-out task success rates comparing standard RECAP and RECAP-CF-LPF." width="1360" height="980" loading="lazy">
           </button>
-          <figcaption><strong>Held-Out Simulation Gain.</strong> Across 1,400 held-out trials per variant, mean success increases from <strong>76.50% to 79.36%</strong> (<strong>+2.86 pp</strong>; 95% paired-bootstrap CI: 0.36–5.36), with gains up to +9.5 pp on Place Can Basket.</figcaption>
+          <figcaption><strong>Held-Out Simulation Verification.</strong> Across 1,400 held-out trials per variant, RECAP-CF-LPF raises mean success from <strong>76.50% to 79.36%</strong> (<strong>+2.86 pp</strong>; 95% paired-bootstrap CI: 0.36–5.36), gaining up to +9.5 pp on Place Can Basket.</figcaption>
         </figure>
       </div>
 
@@ -652,14 +734,14 @@
   </section>
 
   <!-- ======================================================================
-       REAL-ROBOT VALIDATION — DEEP BLUEPRINT SLATE BAND
+       REAL-ROBOT TRANSFER — PROOF THAT SIMPT INSIGHTS CARRY TO HARDWARE
        ====================================================================== -->
   <section class="dark-band" id="real-robot">
     <div class="wrap">
       <div class="section-header">
-        <span class="section-kicker">05 · Real-World Transfer</span>
-        <h2 class="section-title">Real-Robot HIL Validation</h2>
-        <p class="section-lead">Transferring the simulation-developed RECAP-CF-LPF refinement directly to bimanual human-in-the-loop Ethernet cable insertion on physical hardware.</p>
+        <span class="section-kicker">05 · Sim-to-Real Validation</span>
+        <h2 class="section-title">Do Refinements Debugged in SimPT Transfer to Real Robots?</h2>
+        <p class="section-lead">Deploying RECAP-CF-LPF—developed and validated entirely in simulation—directly to real-robot human-in-the-loop Ethernet cable insertion.</p>
       </div>
 
       <div class="real-grid">
@@ -668,12 +750,12 @@
             <source src="static/videos/ethernet-insertion.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="static/videos/ethernet-insertion.mp4">Download the video.</a>
           </video>
-          <p class="real-video-caption">Bimanual Ethernet cable insertion demonstration: grasp the cable, hand it over between arms, align the RJ45 connector, and insert into the chassis port.</p>
+          <p class="real-video-caption">Bimanual Ethernet cable insertion on physical hardware: grasp the cable, perform bimanual handover, align the RJ45 plug, and insert into the chassis port.</p>
         </div>
 
         <div class="real-spec-panel">
-          <h3>From grasping to precision insertion</h3>
-          <p>Two AgileX PiPER follower arms execute the task using one head RGB camera and two wrist RGB cameras. Human experts operate matched master arms to collect demonstrations and live interventions. Both RECAP variants train on the exact same 1,672 trajectories.</p>
+          <h3>Closing the simulation-to-hardware loop</h3>
+          <p>Two AgileX PiPER follower arms execute the task using one head RGB camera and two wrist cameras, while human experts teleoperate matched master arms for interventions. Both RECAP variants train on the exact same 1,672 physical trajectories—isolating the algorithmic gain discovered inside SimPT.</p>
 
           <div class="spec-pills">
             <div class="spec-pill">
@@ -681,8 +763,8 @@
               <div class="spec-pill-val">2× AgileX PiPER + 3 RGB</div>
             </div>
             <div class="spec-pill">
-              <div class="spec-pill-label">Training Corpus</div>
-              <div class="spec-pill-val">1,672 Shared Trajectories</div>
+              <div class="spec-pill-label">Shared Corpus</div>
+              <div class="spec-pill-val">1,672 Real Trajectories</div>
             </div>
             <div class="spec-pill">
               <div class="spec-pill-label">Composition</div>
@@ -741,7 +823,7 @@
         </div>
       </div>
 
-      <p class="dark-note">Scenarios vary cable length, initial cable position, and chassis placement across all 25 test configurations. Grasping, handover, and plug insertion each award 1 progress point (max 75 across 25 scenarios); full insertion defines trial success.</p>
+      <p class="dark-note">RECAP-CF-LPF solves all 18 scenarios completed by standard RECAP plus 6 additional scenarios across varied cable lengths, initial poses, and chassis placements—confirming that debugging HIL post-training algorithms in SimPT translates directly to real-robot performance.</p>
     </div>
   </section>
 
@@ -753,14 +835,14 @@
       <div class="section-header">
         <span class="section-kicker">06 · Manuscript</span>
         <h2 class="section-title" id="paper-heading">Read the Full Paper</h2>
-        <p class="section-lead">Browse the embedded manuscript directly below, or open the latest preprint on arXiv.</p>
+        <p class="section-lead">Browse the complete arXiv preprint directly below, or download the PDF.</p>
       </div>
 
       <div class="paper-shell">
         <div class="paper-shell-bar">
           <span class="paper-shell-title">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-            <span>SimPT · Manuscript Reader</span>
+            <span>SimPT · arXiv:2610.29161</span>
           </span>
           <div class="paper-shell-actions">
             <button class="shell-btn" type="button" id="toggle-pdf-height" aria-pressed="false">Expand Reader</button>
