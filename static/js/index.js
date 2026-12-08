@@ -36,257 +36,461 @@
   });
 
   /* ========================================================================
-     2. Interactive Lift Pot Progress Graph + Real RoboTwin Camera Frame Viewer
+     2. Branching 3-View Rollback Video Timeline (#rb-studio)
      ======================================================================== */
-  const STAGES = {
-    s0: {
-      img: "static/images/pg/prep.webp",
-      badge: "Initial State",
-      badgeTone: "",
-      title: "Gripper Preparation (σ_init)",
-      predicate: "Retains initial simulator state σ_init as final fallback",
-      visitedNodes: ["s0"],
-      visitedEdges: [],
-      activeNode: "s0",
-      failedNode: null,
-      restoredNode: null,
-      regActive: false,
-      recoverActive: false,
-      savedSnaps: ["s0"],
-      restoredSnap: null,
-      eq: "B_t = { σ_init }",
-    },
-    s1l: {
-      img: "static/images/pg/approach.webp",
-      badge: "Left Approach",
-      badgeTone: "",
-      title: "Left Arm Approaches Pot Handle",
-      predicate: "d_L(t) < θ_app,L → retain approach snapshot σ_1L",
-      visitedNodes: ["s0", "s1l"],
-      visitedEdges: ["edge-s0-s1l"],
-      activeNode: "s1l",
-      failedNode: null,
-      restoredNode: null,
-      regActive: false,
-      recoverActive: false,
-      savedSnaps: ["s0", "s1"],
-      restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1L }",
-    },
-    s1r: {
-      img: "static/images/pg/approach.webp",
-      badge: "Right Approach",
-      badgeTone: "",
-      title: "Right Arm Approaches Pot Handle",
-      predicate: "d_R(t) < θ_app,R → retain approach snapshot σ_1R",
-      visitedNodes: ["s0", "s1l", "s1r"],
-      visitedEdges: ["edge-s0-s1l", "edge-s0-s1r"],
-      activeNode: "s1r",
-      failedNode: null,
-      restoredNode: null,
-      regActive: false,
-      recoverActive: false,
-      savedSnaps: ["s0", "s1"],
-      restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1L, σ_1R }",
-    },
-    s2: {
-      img: "static/images/pg/join.webp",
-      badge: "Bimanual Join",
-      badgeTone: "",
-      title: "Both Arms Aligned at Handles",
-      predicate: "d_L(t) < θ_app,L ∧ d_R(t) < θ_app,R → retain σ_2",
-      visitedNodes: ["s0", "s1l", "s1r", "s2"],
-      visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2"],
-      activeNode: "s2",
-      failedNode: null,
-      restoredNode: null,
-      regActive: false,
-      recoverActive: false,
-      savedSnaps: ["s0", "s1", "s2"],
-      restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1, σ_2 }",
-    },
-    s3: {
-      img: "static/images/pg/grasp.webp",
-      badge: "Snapshot σ_3 Saved",
-      badgeTone: "is-teal",
-      title: "Bimanual Grasp Secured",
-      predicate: "Both handles grasped → retain latest stage snapshot σ_3",
-      visitedNodes: ["s0", "s1l", "s1r", "s2", "s3"],
-      visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3"],
-      activeNode: "s3",
-      failedNode: null,
-      restoredNode: null,
-      regActive: false,
-      recoverActive: false,
-      savedSnaps: ["s0", "s1", "s2", "s3"],
-      restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1, σ_2, σ_3 }",
-    },
-    s4: {
-      img: "static/images/pg/lift.webp",
-      badge: "Coordinated Lift",
-      badgeTone: "",
-      title: "Both Arms Lift the Pot",
-      predicate: "Monitoring grasp retention: d_L(t), d_R(t) ≤ θ_loss",
-      visitedNodes: ["s0", "s1l", "s1r", "s2", "s3", "s4"],
-      visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3", "edge-s3-s4"],
-      activeNode: "s4",
-      failedNode: null,
-      restoredNode: null,
-      regActive: false,
-      recoverActive: false,
-      savedSnaps: ["s0", "s1", "s2", "s3", "s4"],
-      restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1, σ_2, σ_3, σ_4 }",
-    },
-    ok: {
-      img: "static/images/pg/lift.webp",
-      badge: "Task Success",
-      badgeTone: "is-teal",
-      title: "Autonomous Rollout Succeeded",
-      predicate: "Success criterion satisfied → logged to D_succ",
-      visitedNodes: ["s0", "s1l", "s1r", "s2", "s3", "s4", "ok"],
-      visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3", "edge-s3-s4", "edge-s4-ok"],
-      activeNode: "ok",
-      failedNode: null,
-      restoredNode: null,
-      regActive: false,
-      recoverActive: false,
-      savedSnaps: ["s0", "s1", "s2", "s3", "s4"],
-      restoredSnap: null,
-      eq: "τ ∈ D_succ",
-    },
-    failure_detect: {
-      img: "static/images/pg/loss.webp",
-      badge: "Right Grasp Loss",
-      badgeTone: "is-amber",
-      title: "Rollout Failure — Grasp Lost During Lift",
-      predicate: "d_R(t) > θ_loss triggers regression → restore latest snapshot",
-      visitedNodes: ["s0", "s1l", "s1r", "s2", "s3"],
-      visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3", "edge-s3-s4"],
-      activeNode: null,
-      failedNode: "s4",
-      restoredNode: null,
-      regActive: true,
-      recoverActive: false,
-      savedSnaps: ["s0", "s1", "s2", "s3"],
-      restoredSnap: null,
-      eq: "τ⁻ ∈ D_fail → query B_t",
-    },
-    rollback_recover: {
-      img: "static/images/pg/lift.webp",
-      badge: "Recovered via σ_3",
-      badgeTone: "is-teal",
-      title: "CuRobo Recovery from Bimanual Grasp (σ_3)",
-      predicate: "Restore σ_3 ∈ B_t → CuRobo completes lift → τ⁺ = τ⁻_<t ⊕ τᴱ_t",
-      visitedNodes: ["s0", "s1l", "s1r", "s2", "ok"],
-      visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3"],
-      activeNode: "ok",
-      failedNode: "s4",
-      restoredNode: "s3",
-      regActive: true,
-      recoverActive: true,
-      savedSnaps: ["s0", "s1", "s2", "s3"],
-      restoredSnap: "s3",
-      eq: "τ⁺ = τ⁻_<t ⊕ τᴱ_t ∈ D_corr",
-    },
-  };
+  const studio = document.getElementById("rb-studio");
+  if (studio) {
+    const vidPrefix = document.getElementById("rb-vid-prefix");
+    const vidFail = document.getElementById("rb-vid-fail");
+    const vidRecover = document.getElementById("rb-vid-recover");
+    const cardPrefix = document.getElementById("rb-card-prefix");
+    const cardFail = document.getElementById("rb-card-fail");
+    const cardRecover = document.getElementById("rb-card-recover");
 
-  const nodeEls = [...document.querySelectorAll(".pg-node")];
-  const edgeEls = [...document.querySelectorAll(".pg-edge")];
-  const regEdge = document.getElementById("edge-reg-r");
-  const recoverEdge = document.getElementById("edge-recover");
-  const frameImg = document.getElementById("pg-frame-img");
-  const badgeEl = document.getElementById("pg-badge");
-  const titleEl = document.getElementById("pg-title");
-  const predEl = document.getElementById("pg-predicate");
-  const eqEl = document.getElementById("pg-eq");
-  const snapChips = [...document.querySelectorAll(".snap-chip")];
-  let seqTimer = null;
+    const phasePill = document.getElementById("rb-phase-pill");
+    const toggleBtn = document.getElementById("rb-toggle-play");
+    const phaseBtns = [...studio.querySelectorAll("[data-rb-phase].rb-btn")];
 
-  function stopSeq() {
-    if (seqTimer !== null) {
-      clearTimeout(seqTimer);
-      seqTimer = null;
+    const progStage = document.getElementById("rb-prog-stage");
+    const progPct = document.getElementById("rb-prog-pct");
+    const progFill = document.getElementById("rb-prog-fill");
+    const snapCards = [...studio.querySelectorAll(".rb-snap-card")];
+    const snap2Badge = document.getElementById("rb-snap2-badge");
+
+    const fillPrefix = document.getElementById("rb-fill-prefix");
+    const dotPrefix = document.getElementById("rb-dot-prefix");
+    const haloPrefix = document.getElementById("rb-halo-prefix");
+    const tick1 = document.getElementById("rb-tick-1");
+    const branchNode = document.getElementById("rb-branch-node");
+
+    const fillFail = document.getElementById("rb-fill-fail");
+    const dotFail = document.getElementById("rb-dot-fail");
+    const haloFail = document.getElementById("rb-halo-fail");
+    const outcomeFail = document.getElementById("rb-outcome-fail");
+
+    const fillRecover = document.getElementById("rb-fill-recover");
+    const dotRecover = document.getElementById("rb-dot-recover");
+    const haloRecover = document.getElementById("rb-halo-recover");
+    const outcomeSuccess = document.getElementById("rb-outcome-success");
+
+    const rewindBanner = document.getElementById("rb-rewind-banner");
+
+    const forkCol = document.getElementById("rb-fork-col");
+    const forkSvg = document.getElementById("rb-fork-svg");
+    const forkUp = document.getElementById("rb-fork-up");
+    const forkDown = document.getElementById("rb-fork-down");
+    const forkRewind = document.getElementById("rb-fork-rewind");
+    const forkKnot = document.getElementById("rb-fork-knot");
+    const forkDot = document.getElementById("rb-fork-dot");
+    const forkHalo = document.getElementById("rb-fork-halo");
+
+    const trackPrefix = document.getElementById("rb-track-prefix");
+    const trackFail = document.getElementById("rb-track-fail");
+    const trackRecover = document.getElementById("rb-track-recover");
+
+    const DUR = { prefix: 4.30, fail: 4.50, recover: 3.20 };
+    const TRANS_MS = { fork_up: 420, fail_hold: 650, rewind: 700, fork_down: 420, success_hold: 1500 };
+
+    // Dynamically align 1:1-pixel SVG Y-fork curves to the exact vertical centers of the 3 tracks.
+    function layoutFork() {
+      if (!forkCol || !forkSvg || forkCol.offsetParent === null) return;
+      const fr = forkCol.getBoundingClientRect();
+      const pr = trackPrefix.getBoundingClientRect();
+      const ur = trackFail.getBoundingClientRect();
+      const lr = trackRecover.getBoundingClientRect();
+      if (!fr.height || !fr.width || !pr.height || !ur.height || !lr.height) return;
+
+      const w = Math.round(fr.width);
+      const h = Math.round(fr.height);
+      const yMid = Math.round(pr.top + pr.height / 2 - fr.top);
+      const yUp = Math.round(ur.top + ur.height / 2 - fr.top);
+      const yDown = Math.round(lr.top + lr.height / 2 - fr.top);
+      const midX = Math.round(w / 2);
+
+      forkSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      forkSvg.setAttribute("width", String(w));
+      forkSvg.setAttribute("height", String(h));
+      forkUp.setAttribute("d", `M 0 ${yMid} C ${midX} ${yMid}, ${midX} ${yUp}, ${w} ${yUp}`);
+      forkDown.setAttribute("d", `M 0 ${yMid} C ${midX} ${yMid}, ${midX} ${yDown}, ${w} ${yDown}`);
+      forkRewind.setAttribute("d", `M ${w} ${yUp} C ${midX} ${yUp}, ${midX} ${yMid}, 0 ${yMid}`);
+      forkKnot.setAttribute("cx", "0");
+      forkKnot.setAttribute("cy", String(yMid));
     }
-  }
 
-  function renderStage(key) {
-    const st = STAGES[key];
-    if (!st) return;
-
-    nodeEls.forEach(node => {
-      const id = node.dataset.stage;
-      node.classList.toggle("is-visited", st.visitedNodes.includes(id));
-      node.classList.toggle("is-active", st.activeNode === id);
-      node.classList.toggle("is-failed", st.failedNode === id);
-      node.classList.toggle("is-restored", st.restoredNode === id);
-    });
-
-    edgeEls.forEach(edge => {
-      const visited = st.visitedEdges.includes(edge.id);
-      edge.classList.toggle("is-visited", visited);
-      edge.setAttribute("marker-end", visited ? "url(#arrow-teal)" : "url(#arrow-base)");
-    });
-
-    regEdge?.classList.toggle("is-active", st.regActive);
-    recoverEdge?.classList.toggle("is-active", st.recoverActive);
-
-    if (frameImg) {
-      frameImg.src = st.img;
-      frameImg.alt = st.title;
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(() => layoutFork());
+      ro.observe(studio);
     }
-    badgeEl.textContent = st.badge;
-    badgeEl.className = "pg-frame-badge" + (st.badgeTone ? " " + st.badgeTone : "");
-    titleEl.textContent = st.title;
-    predEl.textContent = st.predicate;
-    eqEl.textContent = st.eq;
+    window.addEventListener("load", layoutFork);
+    window.addEventListener("resize", layoutFork);
+    requestAnimationFrame(layoutFork);
 
-    snapChips.forEach(chip => {
-      const s = chip.dataset.snap;
-      chip.classList.toggle("is-saved", st.savedSnaps.includes(s));
-      chip.classList.toggle("is-restored", st.restoredSnap === s);
-    });
-  }
+    let phase = "prefix"; // prefix | fork_up | fail | fail_hold | rewind | fork_down | recover | success_hold
+    let playing = true;
+    let inView = false;
+    let hasEnteredView = false;
+    let playBlocked = false;
+    let phaseStartTs = performance.now();
+    let fallbackTime = 0;
+    let lastRafTs = performance.now();
 
-  function playSeq(steps, ms) {
-    stopSeq();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      renderStage(steps[steps.length - 1]);
-      return;
+    function pauseAllVideos() {
+      [vidPrefix, vidFail, vidRecover].forEach(v => { try { v.pause(); } catch {} });
     }
-    let idx = 0;
-    const tick = () => {
-      renderStage(steps[idx]);
-      idx += 1;
-      if (idx < steps.length) seqTimer = setTimeout(tick, ms);
-      else seqTimer = null;
-    };
-    tick();
-  }
 
-  nodeEls.forEach(node => {
-    const activate = () => { stopSeq(); renderStage(node.dataset.stage); };
-    node.addEventListener("click", activate);
-    node.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+    function tryPlay(vid) {
+      playBlocked = false;
+      const p = vid.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => { playBlocked = true; });
+      }
+    }
+
+    function setTrackPos(fillEl, dotEl, haloEl, ratio, showDot) {
+      const pct = `${(Math.max(0, Math.min(1, ratio)) * 100).toFixed(2)}%`;
+      fillEl.style.width = pct;
+      dotEl.style.left = pct;
+      haloEl.style.left = pct;
+      dotEl.classList.toggle("is-visible", showDot);
+      haloEl.classList.toggle("is-visible", showDot);
+    }
+
+    function setForkDot(pathEl, ratio, tone) {
+      if (!pathEl || forkCol.offsetParent === null) {
+        forkDot.classList.remove("is-visible");
+        forkHalo.classList.remove("is-visible");
+        return;
+      }
+      const len = pathEl.getTotalLength();
+      const pt = pathEl.getPointAtLength(Math.max(0, Math.min(1, ratio)) * len);
+      forkDot.setAttribute("cx", pt.x.toFixed(1));
+      forkDot.setAttribute("cy", pt.y.toFixed(1));
+      forkHalo.setAttribute("cx", pt.x.toFixed(1));
+      forkHalo.setAttribute("cy", pt.y.toFixed(1));
+      forkDot.className.baseVal = `rb-fork-dot is-visible ${tone}`;
+      forkHalo.className.baseVal = `rb-fork-halo is-visible ${tone}`;
+    }
+
+    function hideForkDot() {
+      forkDot.classList.remove("is-visible");
+      forkHalo.classList.remove("is-visible");
+    }
+
+    // Update live Progress Graph meter & snapshot cards honestly on a 0..100% scale:
+    // Prefix: 0% -> 20% (f=26) -> 40% (f=128); Fail: regresses 40% -> 25%; Recovery: 40% -> 100%
+    function updateProgressMeter(mode, ratio) {
+      const r = Math.max(0, Math.min(1, ratio));
+      let pct = 0;
+      let step = 0;
+      let stageTxt = "Stage: Initial";
+      let tone = "";
+      let saved1 = false;
+      let saved2 = false;
+      let restoring = false;
+
+      if (mode === "prefix") {
+        step = Math.round(r * 128);
+        if (step < 26) {
+          pct = Math.round((step / 26) * 20);
+          stageTxt = "Stage: Gripper Prep";
+        } else if (step < 116) {
+          pct = 20 + Math.round(((step - 26) / 90) * 18);
+          stageTxt = "Stage: Dual-Arm Approach";
+        } else {
+          pct = 40;
+          stageTxt = "Stage: Bimanual Join";
+        }
+        saved1 = step >= 26;
+        saved2 = step >= 124;
+      } else if (mode === "fail") {
+        step = 128 + Math.round(r * 134);
+        pct = Math.round(40 - r * 15); // regresses 40% -> 25% (right grasp slip)
+        stageTxt = r < 0.2 ? "Stage: Bimanual Join → Slip" : "Stage: Grasp Lost (Regressed)";
+        tone = "is-fail";
+        saved1 = true;
+        saved2 = true;
+      } else if (mode === "rewind") {
+        step = 128;
+        pct = 40;
+        stageTxt = "↺ Restored Snapshot σ₂";
+        tone = "is-rewind";
+        saved1 = true;
+        saved2 = true;
+        restoring = true;
+      } else if (mode === "recover") {
+        step = 128 + Math.round(r * 95);
+        pct = Math.round(40 + r * 60); // climbs 40% -> 100%
+        stageTxt = r > 0.92 ? "Stage: Task Success" : "Stage: CuRobo Bimanual Lift";
+        tone = "is-recover";
+        saved1 = true;
+        saved2 = true;
+        restoring = true;
+      }
+
+      progStage.textContent = stageTxt;
+      progStage.className = `rb-progress-stage ${tone}`;
+      progPct.textContent = `Progress ${pct}% · f = ${step}`;
+      progPct.className = `rb-progress-pct ${tone === "is-fail" ? "is-fail" : ""}`;
+      progFill.style.width = `${pct}%`;
+      progFill.className = `rb-progress-fill ${tone === "is-fail" ? "is-fail" : (tone === "is-recover" ? "is-recover" : "")}`;
+
+      snapCards[0]?.classList.toggle("is-saved", true);
+      snapCards[1]?.classList.toggle("is-saved", saved1);
+      snapCards[2]?.classList.toggle("is-saved", saved2);
+      snapCards[2]?.classList.toggle("is-restored", restoring);
+      if (snap2Badge) snap2Badge.textContent = restoring ? "RESTORED" : "SAVED";
+      tick1?.classList.toggle("is-saved", saved1);
+    }
+
+    function applyPhaseUI() {
+      const isPrefix = phase === "prefix";
+      const isFail = phase === "fork_up" || phase === "fail" || phase === "fail_hold";
+      const isRewind = phase === "rewind";
+      const isRecover = phase === "fork_down" || phase === "recover" || phase === "success_hold";
+
+      cardPrefix.classList.toggle("is-active", isPrefix);
+      cardPrefix.classList.toggle("is-done", !isPrefix);
+      cardFail.classList.toggle("is-active", isFail);
+      cardFail.classList.toggle("is-done", isRewind || isRecover);
+      cardRecover.classList.toggle("is-active", isRecover);
+      cardRecover.classList.toggle("is-done", false);
+
+      forkUp.classList.toggle("is-fail-active", isFail || isRewind || isRecover);
+      forkDown.classList.toggle("is-recover-active", isRecover);
+      forkRewind.classList.toggle("is-active", isRewind);
+      branchNode?.classList.toggle("is-restoring", isRewind || phase === "fork_down");
+      forkKnot?.classList.toggle("is-restoring", isRewind || phase === "fork_down");
+      rewindBanner.classList.toggle("is-active", isRewind || phase === "fork_down");
+
+      outcomeFail.classList.toggle("is-reached", phase === "fail_hold" || isRewind || isRecover);
+      outcomeSuccess.classList.toggle("is-reached", phase === "success_hold");
+
+      phaseBtns.forEach(b => {
+        const p = b.dataset.rbPhase;
+        const match = (p === "prefix" && isPrefix) || (p === "fail" && isFail) || (p === "recover" && (isRewind || isRecover));
+        b.classList.toggle("is-active", match);
+      });
+
+      if (isPrefix) {
+        phasePill.textContent = "1 · Policy Prefix (f = 0 → 128)";
+        phasePill.className = "rb-phase-pill";
+      } else if (isFail) {
+        phasePill.textContent = "2 · Failed Continuation → FAIL";
+        phasePill.className = "rb-phase-pill is-fail";
+      } else if (isRewind) {
+        phasePill.textContent = "↺ Restoring Snapshot σ₂ (f = 128)";
+        phasePill.className = "rb-phase-pill is-rewind";
+      } else {
+        phasePill.textContent = "3 · CuRobo Recovery → SUCCESS";
+        phasePill.className = "rb-phase-pill is-recover";
+      }
+    }
+
+    function enterPhase(nextPhase, seekSec) {
+      phase = nextPhase;
+      phaseStartTs = performance.now();
+      fallbackTime = seekSec || 0;
+      pauseAllVideos();
+      hideForkDot();
+      applyPhaseUI();
+
+      if (phase === "prefix") {
+        setTrackPos(fillFail, dotFail, haloFail, 0, false);
+        setTrackPos(fillRecover, dotRecover, haloRecover, 0, false);
+        try { vidFail.currentTime = 0; vidRecover.currentTime = 0; } catch {}
+        try { vidPrefix.currentTime = seekSec || 0; } catch {}
+        const r = (seekSec || 0) / DUR.prefix;
+        updateProgressMeter("prefix", r);
+        setTrackPos(fillPrefix, dotPrefix, haloPrefix, r, true);
+        if (playing && inView) tryPlay(vidPrefix);
+      } else if (phase === "fork_up") {
+        updateProgressMeter("prefix", 1);
+        setTrackPos(fillPrefix, dotPrefix, haloPrefix, 1, false);
+      } else if (phase === "fail") {
+        const r = (seekSec || 0) / DUR.fail;
+        updateProgressMeter("fail", r);
+        setTrackPos(fillPrefix, dotPrefix, haloPrefix, 1, false);
+        setTrackPos(fillRecover, dotRecover, haloRecover, 0, false);
+        try {
+          if (vidPrefix.currentTime < DUR.prefix - 0.25) vidPrefix.currentTime = DUR.prefix - 0.08;
+          vidFail.currentTime = seekSec || 0;
+        } catch {}
+        setTrackPos(fillFail, dotFail, haloFail, r, true);
+        if (playing && inView) tryPlay(vidFail);
+      } else if (phase === "fail_hold") {
+        updateProgressMeter("fail", 1);
+        setTrackPos(fillFail, dotFail, haloFail, 1, true);
+      } else if (phase === "rewind") {
+        updateProgressMeter("rewind", 1);
+        setTrackPos(fillFail, dotFail, haloFail, 1, false);
+      } else if (phase === "fork_down") {
+        updateProgressMeter("rewind", 1);
+      } else if (phase === "recover") {
+        const r = (seekSec || 0) / DUR.recover;
+        updateProgressMeter("recover", r);
+        setTrackPos(fillPrefix, dotPrefix, haloPrefix, 1, false);
+        setTrackPos(fillFail, dotFail, haloFail, 1, false);
+        try {
+          if (vidPrefix.currentTime < DUR.prefix - 0.25) vidPrefix.currentTime = DUR.prefix - 0.08;
+          if (vidFail.currentTime < DUR.fail - 0.35) vidFail.currentTime = DUR.fail - 0.15;
+          vidRecover.currentTime = seekSec || 0;
+        } catch {}
+        setTrackPos(fillRecover, dotRecover, haloRecover, r, true);
+        if (playing && inView) tryPlay(vidRecover);
+      } else if (phase === "success_hold") {
+        updateProgressMeter("recover", 1);
+        setTrackPos(fillRecover, dotRecover, haloRecover, 1, true);
+      }
+    }
+
+    function readVideoProgress(vid, fallbackDur, dtSec) {
+      const dur = (vid.duration && isFinite(vid.duration) && vid.duration > 0.2) ? vid.duration : fallbackDur;
+      if (vid.ended) {
+        return { ratio: 1, done: true };
+      }
+      if (!vid.paused && vid.readyState >= 2) {
+        fallbackTime = vid.currentTime;
+        return { ratio: Math.min(1, vid.currentTime / dur), done: vid.currentTime >= dur - 0.04 };
+      }
+      // Graceful fallback only if autoplay is blocked or video is paused while playback is active
+      if (playBlocked || (performance.now() - phaseStartTs > 900 && vid.readyState < 2)) {
+        fallbackTime += dtSec;
+        return { ratio: Math.min(1, fallbackTime / dur), done: fallbackTime >= dur };
+      }
+      return { ratio: Math.min(1, fallbackTime / dur), done: false };
+    }
+
+    function tick(now) {
+      const dtSec = Math.min(0.1, (now - lastRafTs) / 1000);
+      lastRafTs = now;
+
+      if (playing && inView) {
+        if (phase === "prefix") {
+          const st = readVideoProgress(vidPrefix, DUR.prefix, dtSec);
+          setTrackPos(fillPrefix, dotPrefix, haloPrefix, st.ratio, true);
+          updateProgressMeter("prefix", st.ratio);
+          if (st.done) enterPhase("fork_up");
+        } else if (phase === "fork_up") {
+          const r = Math.min(1, (now - phaseStartTs) / TRANS_MS.fork_up);
+          setForkDot(forkUp, r, "is-fail");
+          if (r >= 1) enterPhase("fail");
+        } else if (phase === "fail") {
+          const st = readVideoProgress(vidFail, DUR.fail, dtSec);
+          setTrackPos(fillFail, dotFail, haloFail, st.ratio, true);
+          updateProgressMeter("fail", st.ratio);
+          if (st.done) enterPhase("fail_hold");
+        } else if (phase === "fail_hold") {
+          if (now - phaseStartTs >= TRANS_MS.fail_hold) enterPhase("rewind");
+        } else if (phase === "rewind") {
+          const r = Math.min(1, (now - phaseStartTs) / TRANS_MS.rewind);
+          setForkDot(forkRewind, r, "is-fail");
+          if (r >= 1) enterPhase("fork_down");
+        } else if (phase === "fork_down") {
+          const r = Math.min(1, (now - phaseStartTs) / TRANS_MS.fork_down);
+          setForkDot(forkDown, r, "is-recover");
+          if (r >= 1) enterPhase("recover");
+        } else if (phase === "recover") {
+          const st = readVideoProgress(vidRecover, DUR.recover, dtSec);
+          setTrackPos(fillRecover, dotRecover, haloRecover, st.ratio, true);
+          updateProgressMeter("recover", st.ratio);
+          if (st.done) enterPhase("success_hold");
+        } else if (phase === "success_hold") {
+          if (now - phaseStartTs >= TRANS_MS.success_hold) enterPhase("prefix", 0);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    function setPlaying(next) {
+      playing = next;
+      toggleBtn.textContent = playing ? "Pause" : "Play";
+      if (!playing) {
+        pauseAllVideos();
+      } else {
+        inView = true;
+        phaseStartTs = performance.now();
+        if (phase === "prefix") tryPlay(vidPrefix);
+        else if (phase === "fail") tryPlay(vidFail);
+        else if (phase === "recover") tryPlay(vidRecover);
+      }
+    }
+
+    toggleBtn?.addEventListener("click", () => setPlaying(!playing));
+
+    studio.querySelectorAll("[data-rb-phase]").forEach(el => {
+      el.addEventListener("click", () => {
+        const target = el.dataset.rbPhase;
+        inView = true;
+        hasEnteredView = true;
+        playing = true;
+        toggleBtn.textContent = "Pause";
+        enterPhase(target, 0);
+      });
     });
-  });
 
-  document.getElementById("pg-play-failure")?.addEventListener("click", () => {
-    playSeq(["s0", "s1r", "s2", "s3", "failure_detect", "rollback_recover"], 900);
-  });
-  document.getElementById("pg-play-nominal")?.addEventListener("click", () => {
-    playSeq(["s0", "s1l", "s2", "s3", "s4", "ok"], 750);
-  });
-  document.getElementById("pg-reset")?.addEventListener("click", () => {
-    stopSeq();
-    renderStage("s0");
-  });
+    snapCards.forEach(card => {
+      card.addEventListener("click", () => {
+        const sec = Number(card.dataset.snapSeek || 0);
+        inView = true;
+        hasEnteredView = true;
+        playing = true;
+        toggleBtn.textContent = "Pause";
+        enterPhase("prefix", sec);
+      });
+    });
 
-  renderStage("rollback_recover");
+    [trackPrefix, trackFail, trackRecover].forEach(trackEl => {
+      trackEl?.addEventListener("click", e => {
+        const rect = trackEl.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const which = trackEl.dataset.scrub;
+        inView = true;
+        hasEnteredView = true;
+        playing = true;
+        toggleBtn.textContent = "Pause";
+        enterPhase(which, ratio * DUR[which]);
+      });
+    });
+
+    // Respect reduced motion: default paused on Recovery view unless user clicks Play.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      playing = false;
+      inView = true;
+      toggleBtn.textContent = "Play";
+      enterPhase("recover", 1.5);
+    } else {
+      enterPhase("prefix", 0);
+      if ("IntersectionObserver" in window) {
+        const visObs = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            inView = entry.isIntersecting;
+            if (inView) {
+              layoutFork();
+              if (!hasEnteredView) {
+                hasEnteredView = true;
+                enterPhase("prefix", 0);
+              } else if (playing) {
+                phaseStartTs = performance.now();
+                if (phase === "prefix") tryPlay(vidPrefix);
+                else if (phase === "fail") tryPlay(vidFail);
+                else if (phase === "recover") tryPlay(vidRecover);
+              }
+            } else {
+              pauseAllVideos();
+            }
+          });
+        }, { threshold: 0.15 });
+        visObs.observe(studio);
+      } else {
+        inView = true;
+        hasEnteredView = true;
+        enterPhase("prefix", 0);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
 
   /* ========================================================================
      3. Table I Toggle
@@ -379,12 +583,12 @@
   });
 
   /* ========================================================================
-     6. Mutually Exclusive Video Playback & Scroll Spy
+     6. Mutually Exclusive Spoken Videos (Overview vs Real-Robot) & Scroll Spy
      ======================================================================== */
-  const videos = [...document.querySelectorAll("video")];
-  videos.forEach(video => {
+  const spokenVideos = [overviewVideo, document.querySelector("#real-robot video")].filter(Boolean);
+  spokenVideos.forEach(video => {
     video.addEventListener("play", () => {
-      videos.forEach(other => { if (other !== video && !other.paused) other.pause(); });
+      spokenVideos.forEach(other => { if (other !== video && !other.paused) other.pause(); });
     });
   });
 

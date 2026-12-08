@@ -177,122 +177,160 @@
 
       <div class="subsection-header">
         <h3 class="subsection-title">Agent-Compiled Progress Graph &amp; Snapshot Recovery</h3>
-        <span class="subsection-meta">Interactive Lift Pot walkthrough · Real RoboTwin frames</span>
+        <span class="subsection-meta">Real Lift Pot episode · Synchronized 3-camera rollback &amp; recovery</span>
       </div>
 
-      <!-- VISUAL INTERACTIVE PROGRESS GRAPH WITH REAL ROBO-TWIN FRAMES -->
-      <div class="pg-studio" id="pg-studio">
-        <div class="pg-studio-head">
-          <div class="pg-studio-title">
-            <h4>Lift Pot — Stage Tracking, Regression &amp; CuRobo Suffix Recovery</h4>
+      <!-- INTERACTIVE BRANCHING 3-VIEW ROLLBACK VIDEO TIMELINE -->
+      <div class="rb-studio" id="rb-studio">
+        <div class="rb-head">
+          <div class="rb-head-left">
+            <h4>Lift Pot · Rollback &amp; CuRobo Takeover</h4>
+            <span class="rb-phase-pill" id="rb-phase-pill">1 · Policy Prefix (f = 0 → 128)</span>
           </div>
-          <div class="pg-controls">
-            <button class="pg-btn is-amber" type="button" id="pg-play-failure">Replay Failure → Rollback</button>
-            <button class="pg-btn is-teal" type="button" id="pg-play-nominal">Step Nominal</button>
-            <button class="pg-btn" type="button" id="pg-reset">Reset</button>
+          <div class="rb-controls">
+            <button class="rb-btn is-primary" type="button" id="rb-toggle-play">Pause</button>
+            <button class="rb-btn is-active" type="button" data-rb-phase="prefix">1. Prefix</button>
+            <button class="rb-btn" type="button" data-rb-phase="fail">2. Fail Branch</button>
+            <button class="rb-btn" type="button" data-rb-phase="recover">3. Recovery</button>
           </div>
         </div>
 
-        <div class="pg-visual-grid">
-          <div class="pg-left-col">
-            <div class="pg-diagram-wrap">
-              <svg class="pg-svg" viewBox="0 0 820 250" role="img" aria-label="Interactive Lift Pot Progress Graph">
-                <defs>
-                  <marker id="arrow-base" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94a8bc"/>
-                  </marker>
-                  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1b7a78"/>
-                  </marker>
-                  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c66a2b"/>
-                  </marker>
-                </defs>
-
-                <!-- Forward edges -->
-                <path id="edge-s0-s1l" class="pg-edge" d="M 124 96 C 148 96, 148 56, 174 56" marker-end="url(#arrow-base)"/>
-                <path id="edge-s0-s1r" class="pg-edge" d="M 124 112 C 148 112, 148 152, 174 152" marker-end="url(#arrow-base)"/>
-                <path id="edge-s1l-s2" class="pg-edge" d="M 294 56 C 320 56, 320 96, 344 96" marker-end="url(#arrow-base)"/>
-                <path id="edge-s1r-s2" class="pg-edge" d="M 294 152 C 320 152, 320 112, 344 112" marker-end="url(#arrow-base)"/>
-                <path id="edge-s2-s3" class="pg-edge" d="M 464 104 L 492 104" marker-end="url(#arrow-base)"/>
-                <path id="edge-s3-s4" class="pg-edge" d="M 612 104 L 640 104" marker-end="url(#arrow-base)"/>
-                <path id="edge-s4-ok" class="pg-edge" d="M 754 104 L 776 104" marker-end="url(#arrow-base)"/>
-
-                <!-- Regression edge -->
-                <path id="edge-reg-r" class="pg-edge-reg" d="M 698 136 L 698 214 C 698 222, 690 226, 680 226 L 248 226 C 238 226, 232 222, 232 214 L 232 184" marker-end="url(#arrow-amber)"/>
-
-                <!-- Recovery arc -->
-                <path id="edge-recover" class="pg-edge-recover" d="M 552 72 C 594 18, 730 18, 792 82" marker-end="url(#arrow-teal)"/>
-
-                <text x="302" y="40" class="pg-edge-label">d_L &lt; θ_app,L</text>
-                <text x="302" y="176" class="pg-edge-label">d_R &lt; θ_app,R</text>
-                <text x="466" y="216" text-anchor="middle" class="pg-edge-label is-amber">Right grasp loss (d_R &gt; θ_loss) → Restore σ_3 &amp; run CuRobo expert</text>
-
-                <!-- Nodes -->
-                <g class="pg-node" data-stage="s0" tabindex="0" role="button" aria-label="Gripper preparation">
-                  <rect class="pg-node-box" x="10" y="74" width="114" height="60"/>
-                  <text class="pg-node-label" x="22" y="100">Gripper Prep</text>
-                  <text class="pg-node-sub" x="22" y="118">σ_init</text>
-                </g>
-
-                <g class="pg-node" data-stage="s1l" tabindex="0" role="button" aria-label="Left approach">
-                  <rect class="pg-node-box" x="176" y="26" width="118" height="60"/>
-                  <text class="pg-node-label" x="188" y="52">Left Approach</text>
-                  <text class="pg-node-sub" x="188" y="70">σ_1L</text>
-                </g>
-
-                <g class="pg-node" data-stage="s1r" tabindex="0" role="button" aria-label="Right approach">
-                  <rect class="pg-node-box" x="176" y="122" width="118" height="60"/>
-                  <text class="pg-node-label" x="188" y="148">Right Approach</text>
-                  <text class="pg-node-sub" x="188" y="166">σ_1R</text>
-                </g>
-
-                <g class="pg-node" data-stage="s2" tabindex="0" role="button" aria-label="Bimanual join">
-                  <rect class="pg-node-box" x="346" y="74" width="118" height="60"/>
-                  <text class="pg-node-label" x="358" y="100">Bimanual Join</text>
-                  <text class="pg-node-sub" x="358" y="118">σ_2</text>
-                </g>
-
-                <g class="pg-node" data-stage="s3" tabindex="0" role="button" aria-label="Bimanual grasp">
-                  <rect class="pg-node-box" x="494" y="74" width="118" height="60"/>
-                  <text class="pg-node-label" x="506" y="100">Bimanual Grasp</text>
-                  <text class="pg-node-sub" x="506" y="118">σ_3</text>
-                </g>
-
-                <g class="pg-node" data-stage="s4" tabindex="0" role="button" aria-label="Coordinated lift">
-                  <rect class="pg-node-box" x="642" y="74" width="112" height="60"/>
-                  <text class="pg-node-label" x="654" y="100">Coord. Lift</text>
-                  <text class="pg-node-sub" x="654" y="118">σ_4</text>
-                </g>
-
-                <g class="pg-node" data-stage="ok" tabindex="0" role="button" aria-label="Success">
-                  <circle class="pg-node-box" cx="794" cy="104" r="16"/>
-                  <circle cx="794" cy="104" r="7" fill="#1b7a78"/>
-                </g>
-              </svg>
+        <div class="rb-stage" id="rb-stage">
+          <!-- LEFT: PROGRESS + SNAPSHOT ARCHIVE + SHARED PREFIX 3-VIEW VIDEO + TRUNK TIMELINE -->
+          <div class="rb-prefix-col">
+            <div class="rb-progress-panel" aria-label="Live progress and archived snapshots">
+              <div class="rb-progress-top">
+                <span class="rb-progress-stage" id="rb-prog-stage">Stage: Initial</span>
+                <span class="rb-progress-pct" id="rb-prog-pct">Progress 0% · f = 0</span>
+              </div>
+              <div class="rb-progress-track">
+                <div class="rb-progress-fill" id="rb-prog-fill"></div>
+                <span class="rb-progress-mark" title="Branch snapshot σ₂ at 40% progress"></span>
+              </div>
+              <div class="rb-snap-strip">
+                <button class="rb-snap-card is-saved" type="button" data-snap-seek="0" data-snap-idx="0" title="Jump to Initial snapshot (f=0)">
+                  <span class="rb-snap-badge">SAVED</span>
+                  <img src="static/images/rollback/snap-0-init.webp" alt="Snapshot sigma 0 initial state" width="320" height="240">
+                  <span class="rb-snap-meta"><span>σ<sub>0</sub> · Init</span><span>f=0</span></span>
+                </button>
+                <button class="rb-snap-card" type="button" data-snap-seek="0.87" data-snap-idx="1" title="Jump to Gripper Ready snapshot (f=26)">
+                  <span class="rb-snap-badge">SAVED</span>
+                  <img src="static/images/rollback/snap-1-prep.webp" alt="Snapshot sigma 1 gripper ready" width="320" height="240">
+                  <span class="rb-snap-meta"><span>σ<sub>1</sub> · Prep</span><span>f=26</span></span>
+                </button>
+                <button class="rb-snap-card" type="button" data-snap-seek="4.22" data-snap-idx="2" title="Jump to Bimanual Join snapshot (f=128)">
+                  <span class="rb-snap-badge" id="rb-snap2-badge">SAVED</span>
+                  <img src="static/images/rollback/snap-3-join.webp" alt="Snapshot sigma 2 bimanual join branch point" width="320" height="240">
+                  <span class="rb-snap-meta"><span>σ<sub>2</sub> · Join</span><span>f=128</span></span>
+                </button>
+              </div>
             </div>
 
-            <div class="pg-buffer-row">
-              <span class="pg-buffer-title">Snapshots B_t:</span>
-              <div class="pg-buffer-chips">
-                <span class="snap-chip is-saved" data-snap="s0">σ_init</span>
-                <span class="snap-chip" data-snap="s1">σ_1</span>
-                <span class="snap-chip" data-snap="s2">σ_2</span>
-                <span class="snap-chip" data-snap="s3">σ_3</span>
-                <span class="snap-chip" data-snap="s4">σ_4</span>
+            <div class="rb-video-card is-active" id="rb-card-prefix" data-rb-phase="prefix">
+              <div class="rb-video-bar">
+                <span>Policy Prefix · τ<sup>−</sup><sub>&lt;t</sub></span>
+                <span>f = 0 → 128</span>
               </div>
-              <span class="pg-buffer-title" id="pg-eq">τ⁺ = τ⁻_&lt;t ⊕ τᴱ_t</span>
+              <div class="rb-cam-labels">
+                <span>Left Wrist</span>
+                <span>Head Camera</span>
+                <span>Right Wrist</span>
+              </div>
+              <video id="rb-vid-prefix" muted playsinline preload="auto" poster="static/images/rollback/poster-prefix.webp" width="968" height="240" aria-label="Three-camera policy prefix rollout before branch point">
+                <source src="static/videos/rollback-prefix.mp4" type="video/mp4">
+              </video>
+            </div>
+
+            <div>
+              <div class="rb-track-row">
+                <div class="rb-track-wrap" id="rb-track-prefix" data-scrub="prefix">
+                  <span class="rb-rail-bg"></span>
+                  <span class="rb-rail-fill" id="rb-fill-prefix"></span>
+                  <span class="rb-snap-tick is-saved" style="left: 0%;"></span>
+                  <span class="rb-snap-tick" id="rb-tick-1" style="left: 20.3%;"></span>
+                  <span class="rb-branch-node is-mobile-only" id="rb-branch-node" style="left: 100%;"></span>
+                  <span class="rb-dot-halo is-visible" id="rb-halo-prefix" style="left: 0%;"></span>
+                  <span class="rb-dot is-visible" id="rb-dot-prefix" style="left: 0%;"></span>
+                </div>
+              </div>
+              <div class="rb-track-labels">
+                <span class="rb-lbl-start">σ<sub>0</sub></span>
+                <span class="rb-lbl-mid" style="left: 20.3%;">σ<sub>1</sub> (f=26)</span>
+                <span class="rb-lbl-end">Branch σ<sub>2</sub> (f=128)</span>
+              </div>
             </div>
           </div>
 
-          <div class="pg-frame-pane" aria-live="polite">
-            <div class="pg-frame-box">
-              <img id="pg-frame-img" src="static/images/pg/lift.webp" alt="RoboTwin Lift Pot stage camera view" width="600" height="325">
-              <span class="pg-frame-badge is-teal" id="pg-badge">Recovered via σ_3</span>
+          <!-- CENTER: DYNAMICALLY ALIGNED 1:1 PIXEL SVG Y-FORK -->
+          <div class="rb-fork-col" id="rb-fork-col" aria-hidden="true">
+            <svg class="rb-fork-svg" id="rb-fork-svg" viewBox="0 0 72 400">
+              <path class="rb-fork-path" id="rb-fork-up" d="M 0 280 C 36 280, 36 115, 72 115"/>
+              <path class="rb-fork-path" id="rb-fork-down" d="M 0 280 C 36 280, 36 335, 72 335"/>
+              <path class="rb-fork-rewind" id="rb-fork-rewind" d="M 72 115 C 36 115, 36 280, 0 280"/>
+              <circle class="rb-fork-knot" id="rb-fork-knot" cx="0" cy="280" r="5.5"/>
+              <circle class="rb-fork-halo" id="rb-fork-halo" cx="0" cy="280" r="10"/>
+              <circle class="rb-fork-dot" id="rb-fork-dot" cx="0" cy="280" r="5.5"/>
+            </svg>
+          </div>
+
+          <!-- RIGHT: UPPER FAILED BRANCH + LOWER CUROBO RECOVERY BRANCH -->
+          <div class="rb-branches-col">
+            <!-- Upper Branch: Failed Continuation -->
+            <div class="rb-branch-block">
+              <div class="rb-video-card is-fail" id="rb-card-fail" data-rb-phase="fail">
+                <div class="rb-video-bar">
+                  <span>Failed Continuation (Replaced) · τ<sup>−</sup><sub>≥t</sub></span>
+                  <span>f = 128 → 262</span>
+                </div>
+                <div class="rb-cam-labels">
+                  <span>Left Wrist</span>
+                  <span>Head Camera</span>
+                  <span>Right Wrist</span>
+                </div>
+                <video id="rb-vid-fail" muted playsinline preload="auto" poster="static/images/rollback/poster-fail.webp" width="968" height="240" aria-label="Three-camera failed policy continuation after branch point">
+                  <source src="static/videos/rollback-fail.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="rb-track-row">
+                <div class="rb-track-wrap" id="rb-track-fail" data-scrub="fail">
+                  <span class="rb-rail-bg"></span>
+                  <span class="rb-rail-fill is-fail" id="rb-fill-fail"></span>
+                  <span class="rb-dot-halo is-fail" id="rb-halo-fail" style="left: 0%;"></span>
+                  <span class="rb-dot is-fail" id="rb-dot-fail" style="left: 0%;"></span>
+                </div>
+                <span class="rb-outcome is-fail" id="rb-outcome-fail">FAIL ✕</span>
+              </div>
             </div>
-            <div class="pg-frame-meta">
-              <div class="pg-frame-title" id="pg-title">CuRobo Recovery from Bimanual Grasp (σ_3)</div>
-              <div class="pg-frame-pred" id="pg-predicate">Restored σ_3 ∈ B_t → CuRobo completes lift → τ⁺ ∈ D_corr</div>
+
+            <div class="rb-rewind-banner" id="rb-rewind-banner">
+              <span>↺ Rollback to snapshot σ<sub>2</sub> (f=128) → CuRobo suffix takeover</span>
+            </div>
+
+            <!-- Lower Branch: CuRobo Recovery -->
+            <div class="rb-branch-block">
+              <div class="rb-video-card is-recover" id="rb-card-recover" data-rb-phase="recover">
+                <div class="rb-video-bar">
+                  <span>CuRobo Recovery Takeover · τ<sup>E</sup><sub>t</sub></span>
+                  <span>f = 128 → 223</span>
+                </div>
+                <div class="rb-cam-labels">
+                  <span>Left Wrist</span>
+                  <span>Head Camera</span>
+                  <span>Right Wrist</span>
+                </div>
+                <video id="rb-vid-recover" muted playsinline preload="auto" poster="static/images/rollback/poster-recover.webp" width="968" height="240" aria-label="Three-camera CuRobo expert recovery trajectory from restored snapshot">
+                  <source src="static/videos/rollback-recover.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="rb-track-row">
+                <div class="rb-track-wrap" id="rb-track-recover" data-scrub="recover">
+                  <span class="rb-rail-bg"></span>
+                  <span class="rb-rail-fill is-recover" id="rb-fill-recover"></span>
+                  <span class="rb-dot-halo is-recover" id="rb-halo-recover" style="left: 0%;"></span>
+                  <span class="rb-dot is-recover" id="rb-dot-recover" style="left: 0%;"></span>
+                </div>
+                <span class="rb-outcome is-success" id="rb-outcome-success">SUCCESS ✓</span>
+              </div>
             </div>
           </div>
         </div>
