@@ -205,7 +205,7 @@
       } else if (mode === "fail") {
         step = 128 + Math.round(r * 134);
         pct = Math.round(40 - r * 15); // regresses 40% -> 25% (right grasp slip)
-        stageTxt = r < 0.2 ? "Stage: Bimanual Join → Slip" : "Stage: Grasp Lost (Regressed)";
+        stageTxt = r < 0.2 ? "Stage: Grasp Slip" : "Stage: Grasp Lost";
         tone = "is-fail";
         saved1 = true;
         saved2 = true;

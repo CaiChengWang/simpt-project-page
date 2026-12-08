@@ -321,8 +321,19 @@ a:hover {
 }
 
 .affiliation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   font-weight: 600;
   color: var(--ink-soft);
+}
+
+.affiliation-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  box-shadow: 0 1px 3px rgba(16, 36, 56, 0.14);
+  flex-shrink: 0;
 }
 
 .action-bar {
@@ -1008,6 +1019,9 @@ a:hover {
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--brand);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color 0.2s var(--ease);
 }
 
@@ -1029,6 +1043,8 @@ a:hover {
   font-weight: 600;
   color: var(--teal);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .rb-progress-pct.is-fail {
