@@ -4,141 +4,783 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SimPT: An Automated Simulation Framework for Intervention-Based VLA Post-Training</title>
-  <meta name="description" content="SimPT automates intervention-based VLA post-training in simulation, from progress-aware expert recovery to algorithm development and standalone evaluation.">
-  <meta name="author" content="Anonymous Authors">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#24496A">
+  <meta name="description" content="SimPT automates intervention-based VLA post-training in simulation via an Agent-Compiled Progress Graph, enabling systematic algorithm development and real-robot validation.">
+  <meta name="author" content="Caicheng Wang, Zipeng Ye, Zhexuan Zhou, Zilong Huang, Xi Zhang, Yuchen Xie">
+  <meta name="theme-color" content="#102438">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SimPT: An Automated Simulation Framework for Intervention-Based VLA Post-Training">
+  <meta property="og:description" content="Agent-Compiled Progress Graph recovery (-75.0% attempts, 98.9% recovery), systematic 7-task RoboTwin VLA post-training benchmarks, and RECAP-CF-LPF validated on real AgileX PiPER hardware (72% to 96%).">
+  <meta property="og:image" content="static/images/framework.webp">
   <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
   <link rel="stylesheet" href="static/css/fonts.css">
-  <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/template.css">
   <link rel="stylesheet" href="static/css/simpt.css">
   <script defer src="static/js/index.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to content</a>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="site-nav" aria-label="Primary navigation">
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="#top" aria-label="SimPT home">
+      <img class="nav-brand-mark" src="static/images/favicon.svg" alt="" width="28" height="28">
+      <span class="nav-brand-name">SimPT</span>
+    </a>
+    <nav aria-label="Page sections">
+      <ul class="nav-links">
+        <li><a href="#abstract">Abstract</a></li>
+        <li><a href="#method">Progress Graph</a></li>
+        <li><a href="#results">Benchmarks</a></li>
+        <li><a href="#refinement">RECAP-CF-LPF</a></li>
+        <li><a href="#real-robot">Real Robot</a></li>
+        <li><a href="#paper">Paper</a></li>
+        <li><a href="#bibtex">Cite</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-pill" href="https://arxiv.org/abs/2610.29161" rel="noopener noreferrer">arXiv</a>
+      <a class="nav-pill nav-pill-primary" href="https://github.com/CaiChengWang/SimPT" rel="noopener noreferrer">Code</a>
+    </div>
+  </div>
+</header>
+
 <main id="main-content">
-  <section class="hero publication-header">
-    <div class="hero-body">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
-          <div class="column has-text-centered">
-            <h1 class="title is-1 publication-title">SimPT: An Automated Simulation Framework for Intervention-Based VLA Post-Training</h1>
-            <div class="is-size-5 publication-authors"><span class="author-block">Anonymous Authors</span></div>
-            <p class="publication-status">ICRA 2027 · Anonymous Submission</p>
-            <div class="publication-links">
-              <a class="button is-normal is-rounded is-dark" href="#paper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5M10 16h5"/></svg><span>Paper</span></a>
-              <button class="button is-normal is-rounded is-dark resource-pending" type="button" disabled title="arXiv link will be added when available"><span class="arxiv-icon" aria-hidden="true">χ</span><span>arXiv</span></button>
-              <a class="button is-normal is-rounded is-dark" href="https://anonymous.4open.science/r/SimPT-code-3318/" rel="noreferrer" title="Code repository — release after paper acceptance"><svg viewBox="0 0 24 24" class="github-icon" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.6-2.8 5.63-5.48 5.93.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
-            </div>
-            <p class="publication-status">Code will be released progressively after paper acceptance.</p>
-          </div>
+  <!-- ======================================================================
+       HERO & PRECISION IMPACT STRIP
+       ====================================================================== -->
+  <section class="hero" id="top">
+    <div class="wrap hero-inner">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>arXiv:2610.29161</span>
+        <span class="eyebrow-sep" aria-hidden="true">·</span>
+        <span>ICRA 2027</span>
+      </div>
+
+      <h1 class="hero-title">
+        <span class="hero-title-accent">SimPT:</span> An Automated Simulation Framework for Intervention-Based VLA Post-Training
+      </h1>
+
+      <p class="hero-subtitle">
+        Closing the loop from automated progress-aware failure recovery in simulation to real-robot human-in-the-loop VLA post-training.
+      </p>
+
+      <div class="author-list" aria-label="Authors">
+        <span class="author-item">Caicheng Wang</span>
+        <span class="author-item">Zipeng Ye<sup>*</sup></span>
+        <span class="author-item">Zhexuan Zhou</span>
+        <span class="author-item">Zilong Huang</span>
+        <span class="author-item">Xi Zhang</span>
+        <span class="author-item">Yuchen Xie</span>
+      </div>
+
+      <p class="affiliation-line">
+        <span class="affiliation-badge">Meituan</span>
+        <span aria-hidden="true">·</span>
+        <span><sup>*</sup>Corresponding author</span>
+      </p>
+
+      <div class="action-bar">
+        <a class="btn btn-primary" href="https://arxiv.org/abs/2610.29161" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+          <span>arXiv Paper</span>
+        </a>
+        <a class="btn btn-teal" href="#paper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span>Read Embedded PDF</span>
+        </a>
+        <a class="btn" href="https://github.com/CaiChengWang/SimPT" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.6-2.8 5.63-5.48 5.93.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>
+          <span>Code</span>
+        </a>
+        <a class="btn" href="#video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Video</span>
+        </a>
+        <a class="btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6zm0 0v2a4 4 0 0 1-4 4"/><path d="M21 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6zm0 0v2a4 4 0 0 1-4 4"/></svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
+
+      <div class="kpi-strip" aria-label="Headline experimental findings">
+        <div class="kpi-cell">
+          <span class="kpi-eyebrow">Recovery Search</span>
+          <span class="kpi-value is-teal">−75.0%</span>
+          <span class="kpi-detail">3,781 → 945 expert attempts across 7 RoboTwin tasks</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-eyebrow">Recovery Success</span>
+          <span class="kpi-value">98.9%</span>
+          <span class="kpi-detail">Up from 93.4% fixed-interval; 1.79 attempts per recovery</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-eyebrow">Sim Refinement</span>
+          <span class="kpi-value is-amber">79.36%</span>
+          <span class="kpi-detail">RECAP-CF-LPF (+2.86 pp over 76.50%, 1,400 held-out trials)</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-eyebrow">Real-Robot HIL</span>
+          <span class="kpi-value is-teal">96%</span>
+          <span class="kpi-detail">24 / 25 AgileX PiPER Ethernet insertions (up from 72%)</span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="hero teaser" id="video" aria-label="Video overview">
-    <div class="container is-max-desktop">
-      <figure class="overview-video">
+  <!-- ======================================================================
+       CINEMA PRESENTATION VIDEO
+       ====================================================================== -->
+  <section class="video-section" id="video" aria-label="Video presentation">
+    <div class="wrap">
+      <div class="cinema-frame">
+        <div class="cinema-bar">
+          <span class="cinema-bar-left">
+            <span class="cinema-dot" aria-hidden="true"></span>
+            <span>SIMPT PRESENTATION · 1080P · EN CAPTIONS</span>
+          </span>
+          <span class="cinema-tag">da.gd/SimPT</span>
+        </div>
         <video controls playsinline preload="none" poster="static/images/video-first-frame.jpg?v=33" width="1920" height="1080" aria-label="SimPT video presentation">
           <source src="static/videos/simpt-overview.mp4?v=33" type="video/mp4">
           <track kind="captions" src="static/videos/overview-en.vtt" srclang="en" label="English">
           Your browser does not support embedded video. <a href="static/videos/simpt-overview.mp4?v=33">Download the video.</a>
         </video>
-        <figcaption><strong>From policy failure to corrective experience.</strong> SimPT supports the development of intervention-based VLA post-training algorithms in simulation.</figcaption>
-      </figure>
+      </div>
+      <p class="video-caption">
+        <strong>From policy failure to corrective experience.</strong> SimPT automates rollout execution, progress-aware snapshot rollback, CuRobo expert recovery, and controlled standalone evaluation for VLA post-training.
+      </p>
     </div>
   </section>
 
-  <section class="section soft-section" id="abstract">
-    <div class="container is-max-desktop reading-width">
-      <h2 class="title is-3 has-text-centered">Abstract</h2>
-      <div class="content abstract-text">
-        <!-- Abstract transcribed from SimPT_ICRA2027.tex. -->
-        <p>Human-in-the-loop (HIL) post-training improves vision–language–action (VLA) policies through expert corrections, but costly human supervision and repeated real-robot evaluation limit algorithm exploration and development. We introduce <strong>SimPT (Simulation-based Post-Training)</strong>, a simulation framework that automates intervention-based VLA post-training by integrating policy rollouts, corrective data collection, policy training, and standalone evaluation. To automatically determine intervention timing and recovery strategies, we develop an Agent-Compiled Progress Graph that tracks task progress using privileged simulator state and retains stable snapshots during policy execution. After a rollout fails, a CuRobo-based expert attempts recovery from these snapshots, starting at more advanced task stages and falling back to earlier ones as needed to generate corrective trajectories. We implement and compare four post-training methods, RECAP, HG-DAgger, DPO+SFT, and FlowPRO, across seven RoboTwin manipulation tasks. Relative to a fixed-interval snapshot baseline, the Progress Graph reduces recovery attempts by 75.0% and increases recovery success from 93.4% to 98.9%. Using SimPT, we develop RECAP-CF-LPF, a refinement of RECAP that combines cross-fitting and low-pass filtering of value predictions. This refinement increases the overall success rate from 76.50% to 79.36% in held-out simulation trials. In real-robot HIL post-training, it increases the success rate from 72% to 96% across 25 scenarios of an Ethernet cable-insertion task. These results demonstrate the utility of SimPT for exploring and developing VLA post-training algorithms.</p>
+  <!-- ======================================================================
+       ABSTRACT & CORE CONTRIBUTIONS
+       ====================================================================== -->
+  <section class="section section-surface" id="abstract">
+    <div class="wrap">
+      <div class="section-header is-left">
+        <span class="section-kicker">01 · Overview</span>
+        <h2 class="section-title">Abstract &amp; Core Contributions</h2>
+      </div>
+      <div class="abstract-grid">
+        <div class="abstract-body">
+          <p>Human-in-the-loop (HIL) post-training improves vision–language–action (VLA) policies through expert corrections, but costly human supervision and repeated real-robot evaluation limit algorithm exploration and development. We introduce <strong>SimPT (Simulation-based Post-Training)</strong>, a simulation framework that automates intervention-based VLA post-training by integrating policy rollouts, corrective data collection, policy training, and standalone evaluation. To automatically determine intervention timing and recovery strategies, we develop an <strong>Agent-Compiled Progress Graph</strong> that tracks task progress using privileged simulator state and retains stable snapshots during policy execution. After a rollout fails, a CuRobo-based expert attempts recovery from these snapshots, starting at more advanced task stages and falling back to earlier ones as needed to generate corrective trajectories. We implement and compare four post-training methods—RECAP, HG-DAgger, DPO+SFT, and FlowPRO—across seven RoboTwin manipulation tasks. Relative to a fixed-interval snapshot baseline, the Progress Graph reduces recovery attempts by 75.0% and increases recovery success from 93.4% to 98.9%. Using SimPT, we develop <strong>RECAP-CF-LPF</strong>, a refinement of RECAP that combines cross-fitting and low-pass filtering of value predictions. This refinement increases the overall success rate from 76.50% to 79.36% in held-out simulation trials. In real-robot HIL post-training, it increases the success rate from 72% to 96% across 25 scenarios of an Ethernet cable-insertion task. These results demonstrate the utility of SimPT for exploring and developing VLA post-training algorithms.</p>
+        </div>
+
+        <div class="pillars-list" aria-label="Core contributions">
+          <article class="pillar-card">
+            <span class="pillar-num">01</span>
+            <div>
+              <h3>End-to-End Automated HIL Loop</h3>
+              <p>Unifies closed-loop VLA rollouts, rollback recovery, unified post-training buffers, and standalone held-out evaluation across 1,400 fixed seeds per method.</p>
+            </div>
+          </article>
+          <article class="pillar-card">
+            <span class="pillar-num">02</span>
+            <div>
+              <h3>Agent-Compiled Progress Graph</h3>
+              <p>Compiled and statically validated automatically (100% / 21 of 21 candidates, 8.0 min avg/task), then calibrated on expert demos to run zero-VLM deterministic checks at runtime.</p>
+            </div>
+          </article>
+          <article class="pillar-card">
+            <span class="pillar-num">03</span>
+            <div>
+              <h3>Sim-to-Real Algorithm Discovery</h3>
+              <p>Diagnostic failure analysis in SimPT yields RECAP-CF-LPF, lifting held-out simulation by +2.86 pp and real-robot Ethernet insertion from 72% to 96%.</p>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- ======================================================================
+       FRAMEWORK & INTERACTIVE PROGRESS GRAPH STUDIO
+       ====================================================================== -->
   <section class="section" id="method">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Framework overview</h2>
-      <p class="section-intro">Collect corrective experience, compare algorithms, and evaluate the updated policy under controlled conditions.</p>
-      <figure class="paper-figure">
-        <a href="static/images/framework.webp" target="_blank" rel="noopener" aria-label="Open the SimPT framework figure at full resolution"><img src="static/images/framework.webp" alt="SimPT framework: Progress Graph construction, simulated corrective data collection, algorithm development, and simulation and real-robot evaluation." width="4200" height="2799" loading="lazy"></a>
-        <figcaption>An agent constructs and validates the Progress Graph; simulated expert trajectories calibrate its thresholds. Stable snapshots support recovery after rollout failure. Controlled post-training experiments inform algorithm refinement.</figcaption>
-      </figure>
-      <h3 class="title is-4 has-text-centered subsection-title">Agent-Compiled Progress Graph</h3>
-      <figure class="paper-figure">
-        <a href="static/images/progress-graph.webp" target="_blank" rel="noopener" aria-label="Open the Progress Graph figure at full resolution"><img src="static/images/progress-graph.webp" alt="Lift Pot Progress Graph with task stages and representative images illustrating progress and recovery snapshots." width="2800" height="734" loading="lazy"></a>
-        <figcaption>Lift Pot illustrates progress-aware snapshot selection. Images represent task stages; the graph runs fixed checks on privileged simulator state during collection.</figcaption>
-      </figure>
-      <div class="table-container">
-        <table class="table is-fullwidth result-table">
-          <caption>Recovery across seven RoboTwin tasks</caption>
-          <thead><tr><th scope="col">Metric</th><th scope="col">Fixed interval</th><th scope="col">Progress Graph</th></tr></thead>
-          <tbody><tr><th scope="row">Total recovery attempts ↓</th><td>3,781</td><td class="pg-value">945 <span class="metric-note">(−75.0%)</span></td></tr><tr><th scope="row">Attempts per successful recovery ↓</th><td>7.62</td><td class="pg-value">1.79</td></tr><tr><th scope="row">Recovery success ↑</th><td>93.4%</td><td class="pg-value">98.9%</td></tr></tbody>
-        </table>
+    <div class="wrap">
+      <div class="section-header">
+        <span class="section-kicker">02 · Methodology</span>
+        <h2 class="section-title">Framework &amp; Agent-Compiled Progress Graph</h2>
+        <p class="section-lead">Collect corrective experience without human takeover, compare post-training recipes on identical data, and validate policies standalone under fixed seeds.</p>
       </div>
-      <p class="figure-note">Independent collections use the same parent policy, prescribed seeds, and recovery expert. Recovery success is measured over failed policy rollouts.</p>
-    </div>
-  </section>
 
-  <section class="section" id="results">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Simulation results</h2>
-      <p class="section-intro">Four methods. Seven manipulation tasks. 1,400 held-out trials per method.</p>
-      <figure class="paper-figure">
-        <a href="static/images/algorithm-comparison.webp" target="_blank" rel="noopener" aria-label="Open the algorithm comparison figure at full resolution"><img src="static/images/algorithm-comparison.webp" alt="Success rates for SFT, HG-DAgger, RECAP, DPO plus SFT, and FlowPRO across seven RoboTwin tasks." width="2800" height="1080" loading="lazy"></a>
-        <figcaption>All post-training methods use Progress Graph collection. Task bars show success rates; wide gray bars show seven-task means. Whiskers indicate 95% bootstrap confidence intervals over evaluation seeds, conditional on the trained policies.</figcaption>
+      <figure class="figure-plate">
+        <button class="figure-canvas" type="button" data-lightbox="static/images/framework.webp" data-title="Fig. 1 — SimPT Framework Architecture" data-caption="Fig. 1. SimPT integrates (A) agent-compiled Progress Graph construction and calibration, (B) simulated HIL data collection with snapshot restore and CuRobo recovery, (C) controlled post-training algorithm refinement, and (D) simulation and real-robot evaluation." aria-label="Expand Fig. 1: SimPT framework overview">
+          <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
+          <img src="static/images/framework.webp" alt="SimPT framework: Progress Graph construction, simulated corrective data collection, algorithm development, and simulation and real-robot evaluation." width="4200" height="2799" loading="lazy">
+        </button>
+        <figcaption><strong>Fig. 1 — System Architecture.</strong> (A) An agent compiles and validates the Progress Graph and calibrates thresholds on simulated expert trajectories. (B) Stable snapshots enable CuRobo recovery after rollout failure, yielding paired trajectories. (C–D) Controlled experiments guide algorithmic refinements validated on both simulation and physical hardware.</figcaption>
       </figure>
-      <div class="content reading-width results-copy"><p><strong>HG-DAgger achieves the highest mean success rate, 82.14%.</strong> RECAP reaches 76.50%, compared with 67.29% for the SFT parent. FlowPRO and DPO+SFT reach 71.86% and 63.14%, respectively.</p><p>Each method uses a fixed collection dataset and 10,000 training steps. Evaluation runs the updated VLA policy alone, without the Progress Graph, recovery expert, or privileged simulator state.</p></div>
+
+      <div class="subsection-header">
+        <h3 class="subsection-title">Interactive Progress Graph &amp; Rollback Explorer</h3>
+        <span class="subsection-meta">Case study: Lift Pot · Click any stage or simulate grasp-loss rollback</span>
+      </div>
+
+      <!-- SIGNATURE INTERACTIVE ELEMENT -->
+      <div class="pg-studio" id="pg-studio">
+        <div class="pg-studio-head">
+          <div class="pg-studio-title">
+            <span class="pg-studio-eyebrow">Live State-Machine Walkthrough · Fig. 2</span>
+            <h4>Progress-Aware Snapshot Retention &amp; Suffix Recovery</h4>
+          </div>
+          <div class="pg-controls">
+            <button class="pg-btn is-amber" type="button" id="pg-play-failure">Simulate Grasp-Loss Rollback</button>
+            <button class="pg-btn is-teal" type="button" id="pg-play-nominal">Step Nominal Rollout</button>
+            <button class="pg-btn" type="button" id="pg-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="pg-diagram-wrap">
+          <svg class="pg-svg" viewBox="0 0 920 278" role="img" aria-label="Interactive Lift Pot Progress Graph showing progression and grasp-loss regression edges">
+            <defs>
+              <marker id="arrow-base" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94a8bc"/>
+              </marker>
+              <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1b7a78"/>
+              </marker>
+              <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c66a2b"/>
+              </marker>
+            </defs>
+
+            <!-- Forward edges -->
+            <path id="edge-s0-s1l" class="pg-edge" d="M 142 104 C 168 104, 168 60, 198 60" marker-end="url(#arrow-base)"/>
+            <path id="edge-s0-s1r" class="pg-edge" d="M 142 122 C 168 122, 168 164, 198 164" marker-end="url(#arrow-base)"/>
+            <path id="edge-s1l-s2" class="pg-edge" d="M 332 60 C 362 60, 362 104, 392 104" marker-end="url(#arrow-base)"/>
+            <path id="edge-s1r-s2" class="pg-edge" d="M 332 164 C 362 164, 362 122, 392 122" marker-end="url(#arrow-base)"/>
+            <path id="edge-s2-s3" class="pg-edge" d="M 526 113 L 558 113" marker-end="url(#arrow-base)"/>
+            <path id="edge-s3-s4" class="pg-edge" d="M 692 113 L 724 113" marker-end="url(#arrow-base)"/>
+            <path id="edge-s4-ok" class="pg-edge" d="M 852 113 L 876 113" marker-end="url(#arrow-base)"/>
+
+            <!-- Regression edge (Right grasp loss) -->
+            <path id="edge-reg-r" class="pg-edge-reg" d="M 788 150 L 788 238 C 788 248, 780 252, 768 252 L 284 252 C 272 252, 265 248, 265 238 L 265 204" marker-end="url(#arrow-amber)"/>
+
+            <!-- Recovery highlight arc from S3 snapshot to Success -->
+            <path id="edge-recover" class="pg-edge-recover" d="M 625 74 C 670 18, 825 18, 892 86" marker-end="url(#arrow-teal)"/>
+
+            <!-- Edge annotations -->
+            <text x="342" y="42" class="pg-edge-label">d_L(t) &lt; θ_app,L</text>
+            <text x="342" y="191" class="pg-edge-label">d_R(t) &lt; θ_app,R</text>
+            <text x="526" y="242" text-anchor="middle" class="pg-edge-label is-amber">Regression: Right grasp loss (d_R(t) &gt; θ_loss) → Restore σ_3 &amp; invoke CuRobo suffix</text>
+
+            <!-- Nodes -->
+            <g class="pg-node" data-stage="s0" tabindex="0" role="button" aria-label="Stage S0: Gripper preparation">
+              <rect class="pg-node-box" x="14" y="76" width="128" height="74"/>
+              <text class="pg-node-code" x="28" y="98">S0 · INIT</text>
+              <text class="pg-node-label" x="28" y="118">Gripper Prep</text>
+              <text class="pg-node-sub" x="28" y="136">snapshot σ_init</text>
+            </g>
+
+            <g class="pg-node" data-stage="s1l" tabindex="0" role="button" aria-label="Stage S1L: Left approach">
+              <rect class="pg-node-box" x="200" y="24" width="132" height="72"/>
+              <text class="pg-node-code" x="214" y="45">S1-L · REACH</text>
+              <text class="pg-node-label" x="214" y="65">Left Approach</text>
+              <text class="pg-node-sub" x="214" y="83">snapshot σ_1L</text>
+            </g>
+
+            <g class="pg-node" data-stage="s1r" tabindex="0" role="button" aria-label="Stage S1R: Right approach">
+              <rect class="pg-node-box" x="200" y="128" width="132" height="72"/>
+              <text class="pg-node-code" x="214" y="149">S1-R · REACH</text>
+              <text class="pg-node-label" x="214" y="169">Right Approach</text>
+              <text class="pg-node-sub" x="214" y="187">snapshot σ_1R</text>
+            </g>
+
+            <g class="pg-node" data-stage="s2" tabindex="0" role="button" aria-label="Stage S2: Bimanual join">
+              <rect class="pg-node-box" x="394" y="76" width="132" height="74"/>
+              <text class="pg-node-code" x="408" y="98">S2 · ALIGN</text>
+              <text class="pg-node-label" x="408" y="118">Bimanual Join</text>
+              <text class="pg-node-sub" x="408" y="136">snapshot σ_2</text>
+            </g>
+
+            <g class="pg-node" data-stage="s3" tabindex="0" role="button" aria-label="Stage S3: Bimanual grasp">
+              <rect class="pg-node-box" x="560" y="76" width="132" height="74"/>
+              <text class="pg-node-code" x="574" y="98">S3 · GRASP</text>
+              <text class="pg-node-label" x="574" y="118">Bimanual Grasp</text>
+              <text class="pg-node-sub" x="574" y="136">snapshot σ_3</text>
+            </g>
+
+            <g class="pg-node" data-stage="s4" tabindex="0" role="button" aria-label="Stage S4: Coordinated lift">
+              <rect class="pg-node-box" x="726" y="76" width="126" height="74"/>
+              <text class="pg-node-code" x="740" y="98">S4 · LIFT</text>
+              <text class="pg-node-label" x="740" y="118">Coord. Lift</text>
+              <text class="pg-node-sub" x="740" y="136">snapshot σ_4</text>
+            </g>
+
+            <g class="pg-node" data-stage="ok" tabindex="0" role="button" aria-label="Terminal stage: Success">
+              <circle class="pg-node-box" cx="894" cy="113" r="18"/>
+              <circle cx="894" cy="113" r="8" fill="#1b7a78"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="pg-inspector" aria-live="polite">
+          <div>
+            <div class="pg-readout-head">
+              <span class="pg-stage-pill" id="pg-pill">S0 · INIT</span>
+              <span class="pg-readout-title" id="pg-title">Gripper Preparation &amp; Initial Snapshot</span>
+            </div>
+            <p class="pg-readout-desc" id="pg-desc">
+              Before policy rollout begins, SimPT stores the initial simulator state σ_init as the guaranteed fallback snapshot. Fixed privileged-state checks then monitor task progression with zero VLM overhead.
+            </p>
+            <div class="pg-predicate-line" id="pg-predicate">
+              Predicate: calibrated task-init state · Fallback depth: 0
+            </div>
+          </div>
+
+          <div class="pg-buffer-box">
+            <div class="pg-buffer-label">
+              <span>Retained Snapshot Buffer B_t</span>
+              <span id="pg-buffer-count">1 / 5 stored</span>
+            </div>
+            <div class="pg-buffer-chips" id="pg-buffer-chips">
+              <span class="snap-chip is-saved" data-snap="s0">σ_init</span>
+              <span class="snap-chip" data-snap="s1">σ_1</span>
+              <span class="snap-chip" data-snap="s2">σ_2</span>
+              <span class="snap-chip" data-snap="s3">σ_3</span>
+              <span class="snap-chip" data-snap="s4">σ_4</span>
+            </div>
+            <div class="pg-trajectory-eq" id="pg-eq">
+              Buffer: D = D_succ ∪ D_fail ∪ D_corr
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure-plate">
+        <button class="figure-canvas" type="button" data-lightbox="static/images/progress-graph.webp" data-title="Fig. 2 — Lift Pot Progress Graph" data-caption="Fig. 2. Selected components of the Lift Pot Progress Graph illustrating forward stage progression and regression after right grasp loss." aria-label="Expand Fig. 2: Lift Pot Progress Graph">
+          <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
+          <img src="static/images/progress-graph.webp" alt="Lift Pot Progress Graph with task stages and representative images illustrating progress and recovery snapshots." width="2800" height="734" loading="lazy">
+        </button>
+        <figcaption><strong>Fig. 2 — Lift Pot Progress Graph.</strong> Representative frames illustrate task stages; during collection, deterministic state predicates track progression (solid) and regression (dashed orange) to retain stable stage snapshots.</figcaption>
+      </figure>
+
+      <!-- Table I with All 7 Tasks + Summary Toggle -->
+      <div class="table-card">
+        <div class="table-card-head">
+          <div>
+            <h4 class="table-card-title">Table I · Recovery Search Efficiency Across Seven RoboTwin Tasks</h4>
+            <p class="table-card-sub">Fixed-interval Naive (N) vs. Progress Graph (PG) using the same parent SFT policy, seeds, and CuRobo expert.</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Table detail view">
+            <button type="button" class="is-active" data-table-mode="all">All 7 Tasks</button>
+            <button type="button" data-table-mode="summary">Aggregate Only</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="recovery-table">
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Naive Attempts ↓</th>
+                <th scope="col">PG Attempts ↓</th>
+                <th scope="col">Reduction</th>
+                <th scope="col" class="mini-bar-cell">Relative Effort</th>
+                <th scope="col">Attempts / Rec. ↓</th>
+                <th scope="col">Recovery Success ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-detail-row>
+                <th scope="row">Lift Pot</th>
+                <td class="val-muted">238</td>
+                <td class="val-teal">63</td>
+                <td><span class="delta-pill">−73.5%</span></td>
+                <td class="mini-bar-cell"><div class="mini-bars"><div class="mini-bar-track"><div class="mini-bar-fill is-naive" style="width:18%"></div></div><div class="mini-bar-track"><div class="mini-bar-fill is-pg" style="width:5%"></div></div></div></td>
+                <td><span class="val-muted">4.58 →</span> <strong>1.21</strong></td>
+                <td><span class="val-muted">96.3% →</span> <strong>96.3%</strong></td>
+              </tr>
+              <tr data-detail-row>
+                <th scope="row">Move Can Pot</th>
+                <td class="val-muted">180</td>
+                <td class="val-teal">87</td>
+                <td><span class="delta-pill">−51.7%</span></td>
+                <td class="mini-bar-cell"><div class="mini-bars"><div class="mini-bar-track"><div class="mini-bar-fill is-naive" style="width:14%"></div></div><div class="mini-bar-track"><div class="mini-bar-fill is-pg" style="width:7%"></div></div></div></td>
+                <td><span class="val-muted">3.46 →</span> <strong>1.55</strong></td>
+                <td><span class="val-muted">94.5% →</span> <strong class="val-teal">96.6%</strong></td>
+              </tr>
+              <tr data-detail-row>
+                <th scope="row">Place Empty Cup</th>
+                <td class="val-muted">89</td>
+                <td class="val-teal">46</td>
+                <td><span class="delta-pill">−48.3%</span></td>
+                <td class="mini-bar-cell"><div class="mini-bars"><div class="mini-bar-track"><div class="mini-bar-fill is-naive" style="width:7%"></div></div><div class="mini-bar-track"><div class="mini-bar-fill is-pg" style="width:4%"></div></div></div></td>
+                <td><span class="val-muted">2.70 →</span> <strong>1.12</strong></td>
+                <td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td>
+              </tr>
+              <tr data-detail-row>
+                <th scope="row">Beat Block Hammer</th>
+                <td class="val-muted">76</td>
+                <td class="val-teal">66</td>
+                <td><span class="delta-pill">−13.2%</span></td>
+                <td class="mini-bar-cell"><div class="mini-bars"><div class="mini-bar-track"><div class="mini-bar-fill is-naive" style="width:6%"></div></div><div class="mini-bar-track"><div class="mini-bar-fill is-pg" style="width:5%"></div></div></div></td>
+                <td><span class="val-muted">1.58 →</span> <strong>1.40</strong></td>
+                <td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td>
+              </tr>
+              <tr data-detail-row>
+                <th scope="row">Place Can Basket</th>
+                <td class="val-muted">1,295</td>
+                <td class="val-teal">345</td>
+                <td><span class="delta-pill">−73.4%</span></td>
+                <td class="mini-bar-cell"><div class="mini-bars"><div class="mini-bar-track"><div class="mini-bar-fill is-naive" style="width:97%"></div></div><div class="mini-bar-track"><div class="mini-bar-fill is-pg" style="width:26%"></div></div></div></td>
+                <td><span class="val-muted">10.88 →</span> <strong>2.72</strong></td>
+                <td><span class="val-muted">93.7% →</span> <strong class="val-teal">100.0%</strong></td>
+              </tr>
+              <tr data-detail-row>
+                <th scope="row">Handover Block</th>
+                <td class="val-muted">1,329</td>
+                <td class="val-teal">192</td>
+                <td><span class="delta-pill">−85.6%</span></td>
+                <td class="mini-bar-cell"><div class="mini-bars"><div class="mini-bar-track"><div class="mini-bar-fill is-naive" style="width:100%"></div></div><div class="mini-bar-track"><div class="mini-bar-fill is-pg" style="width:14%"></div></div></div></td>
+                <td><span class="val-muted">11.87 →</span> <strong>1.63</strong></td>
+                <td><span class="val-muted">83.6% →</span> <strong class="val-teal">98.3%</strong></td>
+              </tr>
+              <tr data-detail-row>
+                <th scope="row">Stack Blocks Two</th>
+                <td class="val-muted">574</td>
+                <td class="val-teal">146</td>
+                <td><span class="delta-pill">−74.6%</span></td>
+                <td class="mini-bar-cell"><div class="mini-bars"><div class="mini-bar-track"><div class="mini-bar-fill is-naive" style="width:43%"></div></div><div class="mini-bar-track"><div class="mini-bar-fill is-pg" style="width:11%"></div></div></div></td>
+                <td><span class="val-muted">7.17 →</span> <strong>1.68</strong></td>
+                <td><span class="val-muted">100.0% →</span> <strong>100.0%</strong></td>
+              </tr>
+              <tr class="is-summary">
+                <th scope="row">Aggregate (7 Tasks)</th>
+                <td>3,781</td>
+                <td class="val-teal">945</td>
+                <td><span class="delta-pill">−75.0%</span></td>
+                <td class="mini-bar-cell"><div class="mini-bars"><div class="mini-bar-track"><div class="mini-bar-fill is-naive" style="width:100%"></div></div><div class="mini-bar-track"><div class="mini-bar-fill is-pg" style="width:25%"></div></div></div></td>
+                <td>7.62 → <span class="val-teal">1.79</span></td>
+                <td>93.4% → <span class="val-teal">98.9%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">Relative effort bars scale Naive (gray) and Progress Graph (teal) attempt counts. Aggregate metrics use pooled counts over failed policy rollouts; reductions use unrounded paper values.</p>
+      </div>
     </div>
   </section>
 
+  <!-- ======================================================================
+       SIMULATION BENCHMARK COMPARISON
+       ====================================================================== -->
+  <section class="section section-surface" id="results">
+    <div class="wrap">
+      <div class="section-header">
+        <span class="section-kicker">03 · Simulation Benchmarks</span>
+        <h2 class="section-title">Controlled Post-Training Comparison</h2>
+        <p class="section-lead">Four intervention-based algorithms evaluated standalone on 200 disjoint held-out seeds per task — 1,400 trials per method across seven RoboTwin tasks.</p>
+      </div>
+
+      <figure class="figure-plate">
+        <button class="figure-canvas" type="button" data-lightbox="static/images/algorithm-comparison.webp" data-title="Fig. 3 — Seven-Task RoboTwin Comparison" data-caption="Fig. 3. Standalone policy success rates for SFT, RECAP, HG-DAgger, FlowPRO, and DPO+SFT across seven RoboTwin tasks (1,400 held-out trials per method, 95% bootstrap CIs)." aria-label="Expand Fig. 3: Algorithm comparison chart">
+          <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
+          <img src="static/images/algorithm-comparison.webp" alt="Success rates for SFT, HG-DAgger, RECAP, DPO plus SFT, and FlowPRO across seven RoboTwin tasks." width="2800" height="1080" loading="lazy">
+        </button>
+        <figcaption><strong>Fig. 3 — Seven-Task RoboTwin Comparison.</strong> All post-training methods train for 10,000 steps on identical Progress Graph collection data. Wide gray bars mark seven-task means; whiskers show 95% bootstrap CIs over 200 held-out seeds per task (20,000 resamples). Evaluation executes the VLA policy alone, without the Progress Graph or privileged simulator state.</figcaption>
+      </figure>
+
+      <div class="bench-grid">
+        <div class="card">
+          <div class="card-kicker">Held-Out Macro-Average · 1,400 Trials</div>
+          <h3>Standalone Policy Success Rate</h3>
+          <p class="card-desc">Comparison of Progress Graph–trained policies alongside the SFT parent and our simulation-developed RECAP-CF-LPF refinement.</p>
+          <div class="bar-list">
+            <div class="bar-row">
+              <span class="bar-name">HG-DAgger</span>
+              <div class="bar-track"><div class="bar-fill is-best" style="width: 82.14%"></div></div>
+              <span class="bar-val">82.14%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-name">RECAP-CF-LPF</span>
+              <div class="bar-track"><div class="bar-fill is-amber" style="width: 79.36%"></div></div>
+              <span class="bar-val">79.36%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-name">RECAP</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 76.50%"></div></div>
+              <span class="bar-val">76.50%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-name">FlowPRO</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 71.86%"></div></div>
+              <span class="bar-val">71.86%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-name is-muted">SFT Parent</span>
+              <div class="bar-track"><div class="bar-fill is-base" style="width: 67.29%"></div></div>
+              <span class="bar-val">67.29%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-name is-muted">DPO+SFT</span>
+              <div class="bar-track"><div class="bar-fill is-base" style="width: 63.14%"></div></div>
+              <span class="bar-val">63.14%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+          <div style="padding: 1.4rem 1.5rem 0.9rem;">
+            <div class="card-kicker">Table II · Data Collection Ablation</div>
+            <h3>Naive vs. Progress Graph Data</h3>
+            <p class="card-desc" style="margin-bottom: 0;">Downstream 7-task success rate (1,400 held-out trials) when training the same methods on fixed-interval Naive vs. PG recovery trajectories.</p>
+          </div>
+          <div class="table-scroll" style="flex: 1;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">Naive</th>
+                  <th scope="col">PG</th>
+                  <th scope="col">Δ (pp)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">RECAP</th>
+                  <td class="val-muted">66.64%</td>
+                  <td class="val-teal">76.50%</td>
+                  <td><span class="delta-pill">+9.86</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">HG-DAgger</th>
+                  <td class="val-muted">80.21%</td>
+                  <td class="val-teal">82.14%</td>
+                  <td><span class="delta-pill">+1.93</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">DPO+SFT</th>
+                  <td class="val-muted">62.64%</td>
+                  <td><strong>63.14%</strong></td>
+                  <td><span class="delta-pill">+0.50</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">FlowPRO</th>
+                  <td><strong>76.07%</strong></td>
+                  <td class="val-muted">71.86%</td>
+                  <td><span class="delta-pill is-neg">−4.21</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-footnote">Higher-quality stage-aligned recoveries from PG raise RECAP by +9.86 pp and HG-DAgger by +1.93 pp.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       ALGORITHM DISCOVERY: RECAP-CF-LPF
+       ====================================================================== -->
   <section class="section" id="refinement">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">RECAP-CF-LPF</h2>
-      <p class="section-intro">RECAP-CF-LPF combines five-fold cross-fitting with low-pass filtering to refine value predictions.</p>
-      <div class="columns is-variable is-6 refinement-figures">
-        <div class="column"><figure class="paper-figure"><a href="static/images/value-predictions.webp" target="_blank" rel="noopener" aria-label="Open value prediction comparison"><img src="static/images/value-predictions.webp" alt="Value estimates and grasp timing in a Place Can Basket recovery trajectory." width="2040" height="1650" loading="lazy"></a><figcaption>In a Place Can Basket recovery trajectory, cross-fitted predictions align more closely with gripper closure. Low-pass filtering smooths local fluctuations.</figcaption></figure></div>
-        <div class="column"><figure class="paper-figure"><a href="static/images/heldout-refinement.webp" target="_blank" rel="noopener" aria-label="Open held-out RECAP comparison"><img src="static/images/heldout-refinement.webp" alt="Held-out task success rates comparing standard RECAP and RECAP-CF-LPF." width="1360" height="980" loading="lazy"></a><figcaption>Across 1,400 held-out simulation trials per variant, mean success improves from <strong>76.50% to 79.36%</strong> (+2.86 percentage points; 95% paired-bootstrap CI: 0.36–5.36).</figcaption></figure></div>
+    <div class="wrap">
+      <div class="section-header">
+        <span class="section-kicker">04 · Algorithm Discovery in SimPT</span>
+        <h2 class="section-title">RECAP-CF-LPF: Stabilizing Advantage Labels</h2>
+        <p class="section-lead">Controlled diagnostics in SimPT revealed why RECAP underperformed on limited intervention data—leading directly to a simple, generalizable refinement.</p>
       </div>
-      <p class="figure-note">Results evaluate the combined CF-LPF refinement after one post-training iteration on fixed data.</p>
+
+      <div class="insight-pair">
+        <div class="insight-box">
+          <h3>1. Five-Fold Cross-Fitting (CF)</h3>
+          <p>In-sample value critics overfit small recovery sets and spike prematurely before the gripper even closes. Out-of-fold predictions realign value rise with physical grasp closure.</p>
+        </div>
+        <div class="insight-box is-amber">
+          <h3>2. 1 Hz Butterworth Low-Pass Filtering (LPF)</h3>
+          <p>Zero-phase temporal smoothing attenuates high-frequency frame-to-frame prediction jitter before computing n-step advantage labels, stabilizing policy conditioning.</p>
+        </div>
+      </div>
+
+      <div class="figure-pair">
+        <figure class="figure-plate">
+          <button class="figure-canvas" type="button" data-lightbox="static/images/value-predictions.webp" data-title="Fig. 4 — Value Trajectory Diagnosis" data-caption="Fig. 4. Value trajectories during grasping in a Place Can Basket recovery episode: standard RECAP exhibits premature rise at 2.80 s, whereas cross-fitting (CF) and 1 Hz Butterworth LPF align smoothly with physical gripper closure (3.50–4.00 s)." aria-label="Expand Fig. 4: Value prediction trajectory">
+            <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
+            <img src="static/images/value-predictions.webp" alt="Value estimates and grasp timing in a Place Can Basket recovery trajectory." width="2040" height="1650" loading="lazy">
+          </button>
+          <figcaption><strong>Fig. 4 — Value Trajectory Diagnosis.</strong> On a Place Can Basket recovery trajectory, cross-fitted estimates remove the premature jump at 2.80 s and align with gripper closure (3.50–4.00 s), while LPF smooths local jitter.</figcaption>
+        </figure>
+
+        <figure class="figure-plate">
+          <button class="figure-canvas" type="button" data-lightbox="static/images/heldout-refinement.webp" data-title="Held-Out Simulation Gain — RECAP-CF-LPF" data-caption="Held-out evaluation across 1,400 simulation trials per variant: RECAP-CF-LPF lifts overall mean success from 76.50% to 79.36% (+2.86 pp; 95% paired-bootstrap CI: 0.36–5.36)." aria-label="Expand held-out RECAP-CF-LPF comparison">
+            <span class="zoom-chip" aria-hidden="true">Zoom ↗</span>
+            <img src="static/images/heldout-refinement.webp" alt="Held-out task success rates comparing standard RECAP and RECAP-CF-LPF." width="1360" height="980" loading="lazy">
+          </button>
+          <figcaption><strong>Held-Out Simulation Gain.</strong> Across 1,400 held-out trials per variant, mean success increases from <strong>76.50% to 79.36%</strong> (<strong>+2.86 pp</strong>; 95% paired-bootstrap CI: 0.36–5.36), with gains up to +9.5 pp on Place Can Basket.</figcaption>
+        </figure>
+      </div>
+
+      <div class="task-delta-strip" aria-label="Per-task held-out gains of RECAP-CF-LPF over standard RECAP">
+        <div class="task-chip">
+          <div class="task-chip-name">Lift Pot</div>
+          <div class="task-chip-score">94.0%</div>
+          <div class="task-chip-delta">+5.5 pp</div>
+        </div>
+        <div class="task-chip">
+          <div class="task-chip-name">Move Can Pot</div>
+          <div class="task-chip-score">87.5%</div>
+          <div class="task-chip-delta">+1.0 pp</div>
+        </div>
+        <div class="task-chip">
+          <div class="task-chip-name">Place Empty Cup</div>
+          <div class="task-chip-score">87.0%</div>
+          <div class="task-chip-delta">+1.0 pp</div>
+        </div>
+        <div class="task-chip">
+          <div class="task-chip-name">Beat Block Hammer</div>
+          <div class="task-chip-score">81.5%</div>
+          <div class="task-chip-delta is-neg">−1.0 pp</div>
+        </div>
+        <div class="task-chip">
+          <div class="task-chip-name">Place Can Basket</div>
+          <div class="task-chip-score">69.0%</div>
+          <div class="task-chip-delta">+9.5 pp</div>
+        </div>
+        <div class="task-chip">
+          <div class="task-chip-name">Handover Block</div>
+          <div class="task-chip-score">59.5%</div>
+          <div class="task-chip-delta is-neg">−2.0 pp</div>
+        </div>
+        <div class="task-chip">
+          <div class="task-chip-name">Stack Blocks Two</div>
+          <div class="task-chip-score">77.0%</div>
+          <div class="task-chip-delta">+6.0 pp</div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="real-robot">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Real-robot validation</h2>
-      <p class="section-intro">Applying the simulation-developed refinement to human-in-the-loop Ethernet cable insertion.</p>
-      <div class="columns is-variable is-6 real-layout">
-        <div class="column is-7"><figure class="paper-figure"><video controls playsinline preload="none" poster="static/images/real-robot-poster.jpg" width="1280" height="720" aria-label="Real-robot Ethernet cable insertion task demonstration"><source src="static/videos/ethernet-insertion.mp4" type="video/mp4">Your browser does not support embedded video. <a href="static/videos/ethernet-insertion.mp4">Download the video.</a></video><figcaption>Task demonstration: grasp the cable, hand it over, then insert the plug. Quantitative results below are reported from the paper’s 25-scenario evaluation.</figcaption></figure></div>
-        <div class="column is-5 real-copy"><h3>From grasping to insertion</h3><p>Two AgileX PiPER arms perform a bimanual manipulation task observed by one head camera and two wrist cameras.</p><p>Human experts collect demonstrations and interventions using master arms. Both variants train on the same 1,672 trajectories: 200 demonstrations, 802 intervention episodes, and 670 autonomous rollouts.</p></div>
+  <!-- ======================================================================
+       REAL-ROBOT VALIDATION — DEEP BLUEPRINT SLATE BAND
+       ====================================================================== -->
+  <section class="dark-band" id="real-robot">
+    <div class="wrap">
+      <div class="section-header">
+        <span class="section-kicker">05 · Real-World Transfer</span>
+        <h2 class="section-title">Real-Robot HIL Validation</h2>
+        <p class="section-lead">Transferring the simulation-developed RECAP-CF-LPF refinement directly to bimanual human-in-the-loop Ethernet cable insertion on physical hardware.</p>
       </div>
-      <div class="table-container"><table class="table is-fullwidth result-table"><caption>Ethernet insertion · 25 scenarios per variant</caption><thead><tr><th scope="col">Method</th><th scope="col">Successful scenarios</th><th scope="col">Success rate</th><th scope="col">Cumulative progress</th></tr></thead><tbody><tr><th scope="row">RECAP</th><td>18 / 25</td><td>72%</td><td>59 / 75</td></tr><tr class="refined-row"><th scope="row">RECAP-CF-LPF</th><td>24 / 25</td><td>96%</td><td>72 / 75</td></tr></tbody></table></div>
-      <p class="figure-note">Scenarios vary cable length, initial position, and chassis placement. Grasping, handover, and insertion each add one progress point; full insertion defines success.</p>
+
+      <div class="real-grid">
+        <div class="real-video-card">
+          <video controls playsinline preload="none" poster="static/images/real-robot-poster.jpg" width="1280" height="720" aria-label="Real-robot Ethernet cable insertion task demonstration">
+            <source src="static/videos/ethernet-insertion.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="static/videos/ethernet-insertion.mp4">Download the video.</a>
+          </video>
+          <p class="real-video-caption">Bimanual Ethernet cable insertion demonstration: grasp the cable, hand it over between arms, align the RJ45 connector, and insert into the chassis port.</p>
+        </div>
+
+        <div class="real-spec-panel">
+          <h3>From grasping to precision insertion</h3>
+          <p>Two AgileX PiPER follower arms execute the task using one head RGB camera and two wrist RGB cameras. Human experts operate matched master arms to collect demonstrations and live interventions. Both RECAP variants train on the exact same 1,672 trajectories.</p>
+
+          <div class="spec-pills">
+            <div class="spec-pill">
+              <div class="spec-pill-label">Hardware</div>
+              <div class="spec-pill-val">2× AgileX PiPER + 3 RGB</div>
+            </div>
+            <div class="spec-pill">
+              <div class="spec-pill-label">Training Corpus</div>
+              <div class="spec-pill-val">1,672 Shared Trajectories</div>
+            </div>
+            <div class="spec-pill">
+              <div class="spec-pill-label">Composition</div>
+              <div class="spec-pill-val">200 Demo · 802 HIL · 670 Auto</div>
+            </div>
+            <div class="spec-pill">
+              <div class="spec-pill-label">Evaluation</div>
+              <div class="spec-pill-val">25 Varied Scenarios / Variant</div>
+            </div>
+          </div>
+
+          <div class="milestone-track" aria-label="Cumulative progress scoring rubric">
+            <div class="milestone-step">
+              <span class="milestone-score">Score 0</span>
+              <div class="milestone-name">Initial Pose</div>
+            </div>
+            <div class="milestone-step">
+              <span class="milestone-score">Score 1</span>
+              <div class="milestone-name">Cable Grasp</div>
+            </div>
+            <div class="milestone-step">
+              <span class="milestone-score">Score 2</span>
+              <div class="milestone-name">Bimanual Handover</div>
+            </div>
+            <div class="milestone-step">
+              <span class="milestone-score">Score 3</span>
+              <div class="milestone-name">Plug Insertion</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="real-results-grid" aria-label="Real-robot evaluation comparison">
+        <div class="real-result-card">
+          <div class="real-result-top">
+            <span class="real-method-name">Standard RECAP</span>
+            <span class="real-sub-stat">Baseline</span>
+          </div>
+          <div class="real-metrics-row">
+            <span class="real-big-num">72%</span>
+            <span class="real-sub-stat">18 / 25 scenarios · Progress 59 / 75</span>
+          </div>
+          <div class="dark-bar-track"><div class="dark-bar-fill" style="width: 72%"></div></div>
+        </div>
+
+        <div class="real-result-card is-highlight">
+          <div class="real-result-top">
+            <span class="real-method-name">RECAP-CF-LPF</span>
+            <span class="real-gain-badge">+24 pp · +13 progress pts</span>
+          </div>
+          <div class="real-metrics-row">
+            <span class="real-big-num">96%</span>
+            <span class="real-sub-stat">24 / 25 scenarios · Progress 72 / 75</span>
+          </div>
+          <div class="dark-bar-track"><div class="dark-bar-fill" style="width: 96%"></div></div>
+        </div>
+      </div>
+
+      <p class="dark-note">Scenarios vary cable length, initial cable position, and chassis placement across all 25 test configurations. Grasping, handover, and plug insertion each award 1 progress point (max 75 across 25 scenarios); full insertion defines trial success.</p>
     </div>
   </section>
 
-  <section class="section soft-section" id="paper" aria-labelledby="paper-heading">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3" id="paper-heading">Paper</h2>
-      <iframe class="paper-pdf-frame" title="SimPT paper PDF reader" width="100%" height="550" loading="lazy" srcdoc="&lt;!doctype html&gt;
+  <!-- ======================================================================
+       EMBEDDED PAPER PDF READER
+       ====================================================================== -->
+  <section class="section section-surface" id="paper" aria-labelledby="paper-heading">
+    <div class="wrap">
+      <div class="section-header">
+        <span class="section-kicker">06 · Manuscript</span>
+        <h2 class="section-title" id="paper-heading">Read the Full Paper</h2>
+        <p class="section-lead">Browse the embedded manuscript directly below, or open the latest preprint on arXiv.</p>
+      </div>
+
+      <div class="paper-shell">
+        <div class="paper-shell-bar">
+          <span class="paper-shell-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span>SimPT · Manuscript Reader</span>
+          </span>
+          <div class="paper-shell-actions">
+            <button class="shell-btn" type="button" id="toggle-pdf-height" aria-pressed="false">Expand Reader</button>
+            <a class="shell-btn" href="https://arxiv.org/pdf/2610.29161" rel="noopener noreferrer">Download arXiv PDF</a>
+            <a class="shell-btn" href="https://arxiv.org/abs/2610.29161" rel="noopener noreferrer">arXiv Page ↗</a>
+          </div>
+        </div>
+        <iframe id="paper-pdf-frame" class="paper-pdf-frame" title="SimPT paper PDF reader" width="100%" height="660" loading="lazy" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;static/pdf-reader/pdf-viewer.css&quot;&gt;
 &lt;style&gt;
-html,body{height:100%;margin:0;font:13px system-ui,sans-serif;background:#525659;color:white}
-#toolbar{height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;background:#323639;border-bottom:1px solid #222}
-button,input,select{font:inherit;color:inherit;background:#45494c;border:1px solid #777;border-radius:3px;height:30px;box-sizing:border-box}
-button{padding:0 10px;cursor:pointer}button:disabled{opacity:.4;cursor:default}button:hover:enabled{background:#606569}
-input{width:46px;text-align:center}select{max-width:120px}#toolbar .divider{width:1px;height:22px;background:#777;margin:0 4px}
-#viewerContainer{position:absolute;inset:48px 0 0;overflow:auto;outline:none}#status{position:absolute;top:65px;left:12px;right:12px;text-align:center;color:white}
-:focus-visible{outline:2px solid #8dc7ff;outline-offset:2px}
+html,body{height:100%;margin:0;font:13px system-ui,sans-serif;background:#444a50;color:white}
+#toolbar{height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;background:#212c38;border-bottom:1px solid #121a22}
+button,input,select{font:inherit;color:inherit;background:#314050;border:1px solid #4c6074;border-radius:5px;height:30px;box-sizing:border-box}
+button{padding:0 10px;cursor:pointer}button:disabled{opacity:.4;cursor:default}button:hover:enabled{background:#43566b}
+input{width:46px;text-align:center}select{max-width:124px}#toolbar .divider{width:1px;height:20px;background:#4c6074;margin:0 4px}
+#viewerContainer{position:absolute;inset:46px 0 0;overflow:auto;outline:none}#status{position:absolute;top:65px;left:12px;right:12px;text-align:center;color:white}
+:focus-visible{outline:2px solid #4fd1c5;outline-offset:2px}
 @media(max-width:480px){#toolbar{gap:4px}button{padding:0 6px}#toolbar .divider{margin:0 2px}}
 &lt;/style&gt;
 &lt;/head&gt;
@@ -161,24 +803,88 @@ input{width:46px;text-align:center}select{max-width:120px}#toolbar .divider{widt
 &lt;/body&gt;
 &lt;/html&gt;
 ">Your browser does not support embedded PDF reading.</iframe>
+      </div>
     </div>
   </section>
 
+  <!-- ======================================================================
+       BIBTEX & OPEN-SOURCE RESOURCES
+       ====================================================================== -->
   <section class="section" id="bibtex">
-    <div class="container is-max-desktop reading-width">
-      <div class="citation-heading"><h2 class="title is-3">BibTeX</h2><button class="button copy-button" type="button" id="copy-bibtex">Copy</button></div>
-      <p class="citation-note">Anonymous manuscript citation.</p>
-      <pre><code id="bibtex-code">@misc{simpt2026,
-  title = {SimPT: An Automated Simulation Framework for
-           Intervention-Based VLA Post-Training},
-  author = {{Anonymous Authors}},
-  year = {2026},
-  note = {Anonymous submission to ICRA 2027}
+    <div class="wrap-narrow">
+      <div class="section-header is-left" style="margin-bottom: 1.5rem;">
+        <span class="section-kicker">07 · Citation &amp; Resources</span>
+        <h2 class="section-title">BibTeX</h2>
+      </div>
+
+      <div class="cite-card">
+        <div class="cite-head">
+          <div class="cite-head-meta">
+            <span>wang2026simpt</span>
+            <span aria-hidden="true">·</span>
+            <span>arXiv:2610.29161</span>
+          </div>
+          <button class="copy-btn" type="button" id="copy-bibtex">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copy-label">Copy BibTeX</span>
+          </button>
+        </div>
+        <pre class="cite-pre"><code id="bibtex-code">@article{wang2026simpt,
+  title   = {{SimPT}: An Automated Simulation Framework for
+             Intervention-Based {VLA} Post-Training},
+  author  = {Wang, Caicheng and Ye, Zipeng and Zhou, Zhexuan and
+             Huang, Zilong and Zhang, Xi and Xie, Yuchen},
+  journal = {arXiv preprint arXiv:2610.29161},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2610.29161}
 }</code></pre>
+      </div>
       <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+
+      <div class="resource-row">
+        <a class="resource-card" href="https://github.com/CaiChengWang/SimPT" rel="noopener noreferrer">
+          <div>
+            <div class="resource-card-title">SimPT Code Repository</div>
+            <div class="resource-card-sub">github.com/CaiChengWang/SimPT</div>
+          </div>
+          <span class="resource-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="resource-card" href="https://da.gd/SimPT" rel="noopener noreferrer">
+          <div>
+            <div class="resource-card-title">Project Page Shortlink</div>
+            <div class="resource-card-sub">da.gd/SimPT</div>
+          </div>
+          <span class="resource-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   </section>
 </main>
-<footer class="footer"><div class="container is-max-desktop has-text-centered"><p>Built with the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>, adapted from <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a>.</p><p>Website template: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></div></footer>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>SimPT · Caicheng Wang et al. · arXiv:2610.29161</div>
+    <div class="footer-links">
+      <a href="https://arxiv.org/abs/2610.29161" rel="noopener noreferrer">arXiv</a>
+      <a href="https://github.com/CaiChengWang/SimPT" rel="noopener noreferrer">Code</a>
+      <a href="https://github.com/CaiChengWang/simpt-project-page" rel="noopener noreferrer">Website Source</a>
+      <a href="static/fonts/OFL.txt" rel="noopener noreferrer">Font Licenses (OFL)</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Zero-dependency high-resolution figure lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-hidden="true">
+  <div class="lightbox-dialog">
+    <div class="lightbox-bar">
+      <span id="lightbox-title">Figure Preview</span>
+      <button class="lightbox-close" type="button" id="lightbox-close" aria-label="Close preview">×</button>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightbox-img" src="" alt="">
+    </div>
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+</div>
 </body>
 </html>
