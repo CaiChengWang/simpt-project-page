@@ -2,111 +2,49 @@
 
 (() => {
   /* ========================================================================
-     1. Interactive Unified Buffer -> Multi-Algorithm Testbed Explorer
+     1. Overview Video Chapter Controls
      ======================================================================== */
-  const ALGOS = {
-    hg_dagger: {
-      family: "Interactive Imitation Learning",
-      score: "Held-out 7-task mean: 82.14%",
-      title: "HG-DAgger — Direct Expert Correction Supervision",
-      desc: "Aggregates expert recovery segments with initial demonstrations and updates the π0.5 flow policy via behavior cloning, without conditioning on autonomous rollout outcomes.",
-      insight: "<strong>Diagnostic takeaway in SimPT:</strong> Achieves the highest 7-task mean (82.14%, best on 5/7 tasks) because expert actions provide clean, direct supervision—serving as a strong reference when debugging autonomous-experience learners.",
-      segments: {
-        d_succ: { state: "is-unused", role: "Not used" },
-        d_fail: { state: "is-unused", role: "Not used" },
-        d_corr: { state: "is-used", role: "Direct BC supervision" },
-        paired: { state: "is-unused", role: "Not required" },
-      },
-    },
-    recap: {
-      family: "Value-Based RL Post-Training",
-      score: "76.50% → 79.36% (RECAP-CF-LPF)",
-      title: "RECAP — Advantage-Conditioned Policy Learning",
-      desc: "Trains a value critic on successful and failed trajectories to compute return advantages, then conditions policy training on advantage indicators across autonomous and recovered paths.",
-      insight: "<strong>Diagnostic takeaway in SimPT:</strong> Gains +9.86 pp when switched from Naive to PG data (66.64% → 76.50%), while value-curve inspection exposes small-data overfitting and frame jitter—leading directly to RECAP-CF-LPF (79.36% sim, 96% real).",
-      segments: {
-        d_succ: { state: "is-used", role: "Value + policy training" },
-        d_fail: { state: "is-used-amber", role: "Value failure supervision" },
-        d_corr: { state: "is-used", role: "Positive advantage segments" },
-        paired: { state: "is-used", role: "Complete τ⁺ trajectories" },
-      },
-    },
-    flowpro: {
-      family: "Proximal Preference Optimization",
-      score: "Held-out 7-task mean: 71.86%",
-      title: "FlowPRO — Regularized Flow-Matching Preference Learning",
-      desc: "Constructs preference pairs from failed rollouts and corrective trajectories without a separate value critic, adding a proximal regularizer to constrain implicit reward magnitudes.",
-      insight: "<strong>Diagnostic takeaway in SimPT:</strong> Proximal regularization stabilizes training (+8.72 pp over DPO+SFT, best on Beat Block Hammer), while revealing that interpolating toward recovery chunks ignores object contact feasibility at failure states.",
-      segments: {
-        d_succ: { state: "is-unused", role: "Not required" },
-        d_fail: { state: "is-used-amber", role: "Rejected suffix τ⁻_≥t" },
-        d_corr: { state: "is-used", role: "Preferred recovery target" },
-        paired: { state: "is-used", role: "Preference pairs (τ⁻, τ⁺)" },
-      },
-    },
-    dpo_sft: {
-      family: "Direct Preference Optimization",
-      score: "Held-out 7-task mean: 63.14%",
-      title: "DPO+SFT — Flow-Matching DPO with SFT Regularization",
-      desc: "Combines a flow-matching direct preference optimization objective over failure–correction pairs with a supervised fine-tuning loss on positive trajectories.",
-      insight: "<strong>Diagnostic takeaway in SimPT:</strong> Performs strongly on Place Empty Cup, but without proximal reward regularization falls below the 67.29% SFT parent overall—highlighting how sensitive preference objectives are to reward hacking.",
-      segments: {
-        d_succ: { state: "is-unused", role: "Not required" },
-        d_fail: { state: "is-used-amber", role: "Rejected suffix τ⁻_≥t" },
-        d_corr: { state: "is-used", role: "Preferred SFT + DPO target" },
-        paired: { state: "is-used", role: "Preference pairs (τ⁻, τ⁺)" },
-      },
-    },
-  };
+  const overviewVideo = document.getElementById("overview-video");
+  const chapterBtns = [...document.querySelectorAll(".chapter-btn")];
 
-  const algoTabs = [...document.querySelectorAll(".algo-tab")];
-  const algoFamily = document.getElementById("algo-family");
-  const algoScore = document.getElementById("algo-score");
-  const algoTitle = document.getElementById("algo-title");
-  const algoDesc = document.getElementById("algo-desc");
-  const algoInsight = document.getElementById("algo-insight");
-
-  function renderAlgo(key) {
-    const cfg = ALGOS[key];
-    if (!cfg) return;
-    algoTabs.forEach(tab => {
-      const active = tab.dataset.algo === key;
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-selected", String(active));
-    });
-    algoFamily.textContent = cfg.family;
-    algoScore.textContent = cfg.score;
-    algoTitle.textContent = cfg.title;
-    algoDesc.textContent = cfg.desc;
-    algoInsight.innerHTML = cfg.insight;
-
-    Object.entries(cfg.segments).forEach(([segKey, segInfo]) => {
-      const box = document.querySelector(`[data-seg="${segKey}"]`);
-      const role = document.querySelector(`[data-seg-role="${segKey}"]`);
-      if (box) {
-        box.className = `buffer-segment ${segInfo.state}`;
-      }
-      if (role) {
-        role.textContent = segInfo.role;
+  chapterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const sec = Number(btn.dataset.seek || 0);
+      chapterBtns.forEach(b => b.classList.toggle("is-active", b === btn));
+      if (!overviewVideo) return;
+      const seekAndPlay = () => {
+        overviewVideo.currentTime = sec;
+        overviewVideo.play().catch(() => {});
+      };
+      if (overviewVideo.readyState >= 1) {
+        seekAndPlay();
+      } else {
+        overviewVideo.addEventListener("loadedmetadata", seekAndPlay, { once: true });
+        overviewVideo.load();
       }
     });
-  }
-
-  algoTabs.forEach(tab => {
-    tab.addEventListener("click", () => renderAlgo(tab.dataset.algo));
   });
-  renderAlgo("recap");
+
+  overviewVideo?.addEventListener("timeupdate", () => {
+    if (overviewVideo.paused || overviewVideo.currentTime < 0.25) return;
+    const t = overviewVideo.currentTime;
+    let activeIdx = 0;
+    chapterBtns.forEach((btn, i) => {
+      if (t >= Number(btn.dataset.seek || 0)) activeIdx = i;
+    });
+    chapterBtns.forEach((btn, i) => btn.classList.toggle("is-active", i === activeIdx));
+  });
 
   /* ========================================================================
-     2. Interactive Lift Pot Progress Graph & Rollback Studio
+     2. Interactive Lift Pot Progress Graph + Real RoboTwin Camera Frame Viewer
      ======================================================================== */
   const STAGES = {
     s0: {
-      pill: "S0 · INIT",
-      pillTone: "",
-      title: "Gripper Preparation & Initial Snapshot",
-      desc: "Before rollout begins, SimPT records σ_init as the guaranteed fallback state. Deterministic privileged-state checks then track task progress at every step with zero VLM query latency.",
-      predicate: "Predicate: task initialized · Snapshot σ_init retained in B_t",
+      img: "static/images/pg/prep.webp",
+      badge: "Initial State",
+      badgeTone: "",
+      title: "Gripper Preparation (σ_init)",
+      predicate: "Retains initial simulator state σ_init as final fallback",
       visitedNodes: ["s0"],
       visitedEdges: [],
       activeNode: "s0",
@@ -116,14 +54,14 @@
       recoverActive: false,
       savedSnaps: ["s0"],
       restoredSnap: null,
-      eq: "B_t = { σ_init } · Waiting for dual-arm approach",
+      eq: "B_t = { σ_init }",
     },
     s1l: {
-      pill: "S1-L · REACH",
-      pillTone: "",
-      title: "Left Arm Approach to Handle",
-      desc: "The left gripper moves toward the left pot handle. Once calibrated distance d_L(t) falls below θ_app,L, SimPT saves a stable approach snapshot σ_1L.",
-      predicate: "Predicate: d_L(t) < θ_app,L (calibrated upper quantile from expert demos)",
+      img: "static/images/pg/approach.webp",
+      badge: "Left Approach",
+      badgeTone: "",
+      title: "Left Arm Approaches Pot Handle",
+      predicate: "d_L(t) < θ_app,L → retain approach snapshot σ_1L",
       visitedNodes: ["s0", "s1l"],
       visitedEdges: ["edge-s0-s1l"],
       activeNode: "s1l",
@@ -133,14 +71,14 @@
       recoverActive: false,
       savedSnaps: ["s0", "s1"],
       restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1L } · Parallel approach branch",
+      eq: "B_t = { σ_init, σ_1L }",
     },
     s1r: {
-      pill: "S1-R · REACH",
-      pillTone: "",
-      title: "Right Arm Approach to Handle",
-      desc: "The right gripper approaches the right handle. Crossing d_R(t) < θ_app,R records stable snapshot σ_1R, preparing for synchronized bimanual join.",
-      predicate: "Predicate: d_R(t) < θ_app,R (calibrated upper quantile from expert demos)",
+      img: "static/images/pg/approach.webp",
+      badge: "Right Approach",
+      badgeTone: "",
+      title: "Right Arm Approaches Pot Handle",
+      predicate: "d_R(t) < θ_app,R → retain approach snapshot σ_1R",
       visitedNodes: ["s0", "s1l", "s1r"],
       visitedEdges: ["edge-s0-s1l", "edge-s0-s1r"],
       activeNode: "s1r",
@@ -150,14 +88,14 @@
       recoverActive: false,
       savedSnaps: ["s0", "s1"],
       restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1L, σ_1R } · Both arms approaching",
+      eq: "B_t = { σ_init, σ_1L, σ_1R }",
     },
     s2: {
-      pill: "S2 · ALIGN",
-      pillTone: "",
-      title: "Bimanual Join at Handles",
-      desc: "Both grippers satisfy their approach predicates simultaneously. SimPT retains σ_2 as a clean pre-grasp checkpoint before contact dynamics begin.",
-      predicate: "Predicate: d_L(t) < θ_app,L ∧ d_R(t) < θ_app,R",
+      img: "static/images/pg/join.webp",
+      badge: "Bimanual Join",
+      badgeTone: "",
+      title: "Both Arms Aligned at Handles",
+      predicate: "d_L(t) < θ_app,L ∧ d_R(t) < θ_app,R → retain σ_2",
       visitedNodes: ["s0", "s1l", "s1r", "s2"],
       visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2"],
       activeNode: "s2",
@@ -167,14 +105,14 @@
       recoverActive: false,
       savedSnaps: ["s0", "s1", "s2"],
       restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1, σ_2 } · Pre-grasp snapshot secured",
+      eq: "B_t = { σ_init, σ_1, σ_2 }",
     },
     s3: {
-      pill: "S3 · GRASP",
-      pillTone: "is-teal",
+      img: "static/images/pg/grasp.webp",
+      badge: "Snapshot σ_3 Saved",
+      badgeTone: "is-teal",
       title: "Bimanual Grasp Secured",
-      desc: "Both grippers close securely around the left and right pot handles. Snapshot σ_3 captures this high-progress state—the ideal rollback anchor if lifting later slips.",
-      predicate: "Predicate: bimanual handle grasp active ∧ contact stable",
+      predicate: "Both handles grasped → retain latest stage snapshot σ_3",
       visitedNodes: ["s0", "s1l", "s1r", "s2", "s3"],
       visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3"],
       activeNode: "s3",
@@ -184,14 +122,14 @@
       recoverActive: false,
       savedSnaps: ["s0", "s1", "s2", "s3"],
       restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1, σ_2, σ_3 } · Highest stable pre-lift anchor",
+      eq: "B_t = { σ_init, σ_1, σ_2, σ_3 }",
     },
     s4: {
-      pill: "S4 · LIFT",
-      pillTone: "",
-      title: "Coordinated Bimanual Lift",
-      desc: "Both arms elevate the pot together toward target height while remaining monitored for grasp-loss regression (d_L > θ_loss or d_R > θ_loss).",
-      predicate: "Predicate: z_pot(t) rising ∧ d_L(t) ≤ θ_loss ∧ d_R(t) ≤ θ_loss",
+      img: "static/images/pg/lift.webp",
+      badge: "Coordinated Lift",
+      badgeTone: "",
+      title: "Both Arms Lift the Pot",
+      predicate: "Monitoring grasp retention: d_L(t), d_R(t) ≤ θ_loss",
       visitedNodes: ["s0", "s1l", "s1r", "s2", "s3", "s4"],
       visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3", "edge-s3-s4"],
       activeNode: "s4",
@@ -201,14 +139,14 @@
       recoverActive: false,
       savedSnaps: ["s0", "s1", "s2", "s3", "s4"],
       restoredSnap: null,
-      eq: "B_t = { σ_init, σ_1, σ_2, σ_3, σ_4 } · Approaching completion",
+      eq: "B_t = { σ_init, σ_1, σ_2, σ_3, σ_4 }",
     },
     ok: {
-      pill: "SUCCESS",
-      pillTone: "is-teal",
+      img: "static/images/pg/lift.webp",
+      badge: "Task Success",
+      badgeTone: "is-teal",
       title: "Autonomous Rollout Succeeded",
-      desc: "The VLA policy satisfies the task success criterion without intervention. The completed trajectory is added to D_succ in the shared post-training buffer.",
-      predicate: "Predicate: task success criterion satisfied · No expert takeover required",
+      predicate: "Success criterion satisfied → logged to D_succ",
       visitedNodes: ["s0", "s1l", "s1r", "s2", "s3", "s4", "ok"],
       visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3", "edge-s3-s4", "edge-s4-ok"],
       activeNode: "ok",
@@ -218,14 +156,14 @@
       recoverActive: false,
       savedSnaps: ["s0", "s1", "s2", "s3", "s4"],
       restoredSnap: null,
-      eq: "Logged τ ∈ D_succ (no rollback needed)",
+      eq: "τ ∈ D_succ",
     },
     failure_detect: {
-      pill: "REGRESSION · FAILURE",
-      pillTone: "is-amber",
-      title: "Right Grasp Loss Detected During Lift",
-      desc: "During Coordinated Lift (S4), the right gripper slips past θ_loss and the rollout terminates in failure. SimPT logs τ⁻ ∈ D_fail and queries its retained buffer B_t starting from the most advanced valid stage.",
-      predicate: "Regression fired: d_R(t) > θ_loss → Terminal failure recorded",
+      img: "static/images/pg/loss.webp",
+      badge: "Right Grasp Loss",
+      badgeTone: "is-amber",
+      title: "Rollout Failure — Grasp Lost During Lift",
+      predicate: "d_R(t) > θ_loss triggers regression → restore latest snapshot",
       visitedNodes: ["s0", "s1l", "s1r", "s2", "s3"],
       visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3", "edge-s3-s4"],
       activeNode: null,
@@ -235,14 +173,14 @@
       recoverActive: false,
       savedSnaps: ["s0", "s1", "s2", "s3"],
       restoredSnap: null,
-      eq: "Failed rollout: τ⁻ = τ⁻_<t ⊕ τ⁻_≥t → Searching B_t from latest stage",
+      eq: "τ⁻ ∈ D_fail → query B_t",
     },
     rollback_recover: {
-      pill: "ROLLBACK · RECOVERED",
-      pillTone: "is-teal",
-      title: "Snapshot σ_3 Restored → CuRobo Suffix Recovery",
-      desc: "SimPT restores simulator state σ_3 (Bimanual Grasp) and invokes the CuRobo programmatic expert to finish lifting cleanly—producing automated corrective trajectories without human takeover.",
-      predicate: "Restored σ_3 ∈ B_t → CuRobo suffix τᴱ_t succeeded (1.21 attempts/rec on Lift Pot)",
+      img: "static/images/pg/lift.webp",
+      badge: "Recovered via σ_3",
+      badgeTone: "is-teal",
+      title: "CuRobo Recovery from Bimanual Grasp (σ_3)",
+      predicate: "Restore σ_3 ∈ B_t → CuRobo completes lift → τ⁺ = τ⁻_<t ⊕ τᴱ_t",
       visitedNodes: ["s0", "s1l", "s1r", "s2", "ok"],
       visitedEdges: ["edge-s0-s1l", "edge-s0-s1r", "edge-s1l-s2", "edge-s1r-s2", "edge-s2-s3"],
       activeNode: "ok",
@@ -252,7 +190,7 @@
       recoverActive: true,
       savedSnaps: ["s0", "s1", "s2", "s3"],
       restoredSnap: "s3",
-      eq: "Paired sample built: τ⁺ = τ⁻_<t ⊕ τᴱ_t  →  Stored in D_corr",
+      eq: "τ⁺ = τ⁻_<t ⊕ τᴱ_t ∈ D_corr",
     },
   };
 
@@ -260,20 +198,18 @@
   const edgeEls = [...document.querySelectorAll(".pg-edge")];
   const regEdge = document.getElementById("edge-reg-r");
   const recoverEdge = document.getElementById("edge-recover");
-  const pillEl = document.getElementById("pg-pill");
+  const frameImg = document.getElementById("pg-frame-img");
+  const badgeEl = document.getElementById("pg-badge");
   const titleEl = document.getElementById("pg-title");
-  const descEl = document.getElementById("pg-desc");
   const predEl = document.getElementById("pg-predicate");
-  const countEl = document.getElementById("pg-buffer-count");
   const eqEl = document.getElementById("pg-eq");
   const snapChips = [...document.querySelectorAll(".snap-chip")];
+  let seqTimer = null;
 
-  let sequenceTimer = null;
-
-  function stopSequence() {
-    if (sequenceTimer !== null) {
-      clearTimeout(sequenceTimer);
-      sequenceTimer = null;
+  function stopSeq() {
+    if (seqTimer !== null) {
+      clearTimeout(seqTimer);
+      seqTimer = null;
     }
   }
 
@@ -295,17 +231,19 @@
       edge.setAttribute("marker-end", visited ? "url(#arrow-teal)" : "url(#arrow-base)");
     });
 
-    if (regEdge) regEdge.classList.toggle("is-active", st.regActive);
-    if (recoverEdge) recoverEdge.classList.toggle("is-active", st.recoverActive);
+    regEdge?.classList.toggle("is-active", st.regActive);
+    recoverEdge?.classList.toggle("is-active", st.recoverActive);
 
-    pillEl.textContent = st.pill;
-    pillEl.className = "pg-stage-pill" + (st.pillTone ? " " + st.pillTone : "");
+    if (frameImg) {
+      frameImg.src = st.img;
+      frameImg.alt = st.title;
+    }
+    badgeEl.textContent = st.badge;
+    badgeEl.className = "pg-frame-badge" + (st.badgeTone ? " " + st.badgeTone : "");
     titleEl.textContent = st.title;
-    descEl.textContent = st.desc;
     predEl.textContent = st.predicate;
     eqEl.textContent = st.eq;
 
-    countEl.textContent = `${st.savedSnaps.length} / 5 stored`;
     snapChips.forEach(chip => {
       const s = chip.dataset.snap;
       chip.classList.toggle("is-saved", st.savedSnaps.includes(s));
@@ -313,61 +251,48 @@
     });
   }
 
-  function playSequence(steps, intervalMs) {
-    stopSequence();
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
+  function playSeq(steps, ms) {
+    stopSeq();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       renderStage(steps[steps.length - 1]);
       return;
     }
     let idx = 0;
-    const stepNext = () => {
+    const tick = () => {
       renderStage(steps[idx]);
       idx += 1;
-      if (idx < steps.length) {
-        sequenceTimer = setTimeout(stepNext, intervalMs);
-      } else {
-        sequenceTimer = null;
-      }
+      if (idx < steps.length) seqTimer = setTimeout(tick, ms);
+      else seqTimer = null;
     };
-    stepNext();
+    tick();
   }
 
   nodeEls.forEach(node => {
-    const activate = () => {
-      stopSequence();
-      renderStage(node.dataset.stage);
-    };
+    const activate = () => { stopSeq(); renderStage(node.dataset.stage); };
     node.addEventListener("click", activate);
     node.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        activate();
-      }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
     });
   });
 
   document.getElementById("pg-play-failure")?.addEventListener("click", () => {
-    playSequence(["s0", "s1r", "s2", "s3", "failure_detect", "rollback_recover"], 950);
+    playSeq(["s0", "s1r", "s2", "s3", "failure_detect", "rollback_recover"], 900);
   });
-
   document.getElementById("pg-play-nominal")?.addEventListener("click", () => {
-    playSequence(["s0", "s1l", "s2", "s3", "s4", "ok"], 750);
+    playSeq(["s0", "s1l", "s2", "s3", "s4", "ok"], 750);
   });
-
   document.getElementById("pg-reset")?.addEventListener("click", () => {
-    stopSequence();
+    stopSeq();
     renderStage("s0");
   });
 
   renderStage("rollback_recover");
 
   /* ========================================================================
-     3. Table I Detail Mode Toggle (Aggregate Summary default / All 7 Tasks)
+     3. Table I Toggle
      ======================================================================== */
   const modeButtons = [...document.querySelectorAll("[data-table-mode]")];
   const detailRows = [...document.querySelectorAll("#recovery-table [data-detail-row]")];
-
   modeButtons.forEach(btn => {
     btn.addEventListener("click", () => {
       const mode = btn.dataset.tableMode;
@@ -377,7 +302,7 @@
   });
 
   /* ========================================================================
-     4. High-Resolution Figure Lightbox
+     4. Lightbox Modal
      ======================================================================== */
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
@@ -388,12 +313,10 @@
 
   function openLightbox(trigger) {
     lastTrigger = trigger;
-    const src = trigger.dataset.lightbox;
-    const cap = trigger.dataset.caption || "";
     const img = trigger.querySelector("img");
-    lightboxImg.src = src;
-    lightboxImg.alt = img ? img.alt : cap;
-    lightboxCap.textContent = cap;
+    lightboxImg.src = trigger.dataset.lightbox;
+    lightboxImg.alt = img ? img.alt : (trigger.dataset.caption || "");
+    lightboxCap.textContent = trigger.dataset.caption || "";
     lightboxTitle.textContent = trigger.dataset.title || "Figure Preview";
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
@@ -412,29 +335,21 @@
   document.querySelectorAll("[data-lightbox]").forEach(btn => {
     btn.addEventListener("click", () => openLightbox(btn));
   });
-
   lightboxClose?.addEventListener("click", closeLightbox);
-  lightbox?.addEventListener("click", e => {
-    if (e.target === lightbox) closeLightbox();
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeLightbox();
-  });
+  lightbox?.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
   /* ========================================================================
-     5. Embedded PDF Reader Height Expander
+     5. Embedded PDF Height Expander & BibTeX Copy
      ======================================================================== */
   const togglePdfBtn = document.getElementById("toggle-pdf-height");
   const pdfFrame = document.getElementById("paper-pdf-frame");
   togglePdfBtn?.addEventListener("click", () => {
     const expanded = pdfFrame.classList.toggle("is-expanded");
     togglePdfBtn.setAttribute("aria-pressed", String(expanded));
-    togglePdfBtn.textContent = expanded ? "Compact Reader" : "Expand Reader";
+    togglePdfBtn.textContent = expanded ? "Compact" : "Expand";
   });
 
-  /* ========================================================================
-     6. BibTeX Clipboard Copy
-     ======================================================================== */
   const copyButton = document.getElementById("copy-bibtex");
   const copyLabel = document.getElementById("copy-label");
   const copyStatus = document.getElementById("copy-status");
@@ -447,42 +362,34 @@
       await navigator.clipboard.writeText(code.textContent);
       copyButton.classList.add("is-copied");
       copyLabel.textContent = "Copied";
-      copyStatus.textContent = "BibTeX citation copied to clipboard.";
+      copyStatus.textContent = "BibTeX copied.";
     } catch {
       const range = document.createRange();
       range.selectNodeContents(code);
       const sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
-      copyStatus.textContent = "Citation selected — press Ctrl+C or ⌘C to copy.";
+      copyStatus.textContent = "Citation selected. Press Ctrl+C or ⌘C to copy.";
     }
     clearTimeout(copyTimer);
     copyTimer = setTimeout(() => {
       copyButton.classList.remove("is-copied");
-      copyLabel.textContent = "Copy BibTeX";
-    }, 2400);
+      copyLabel.textContent = "Copy";
+    }, 2200);
   });
 
   /* ========================================================================
-     7. Mutually Exclusive Video Playback
+     6. Mutually Exclusive Video Playback & Scroll Spy
      ======================================================================== */
   const videos = [...document.querySelectorAll("video")];
   videos.forEach(video => {
     video.addEventListener("play", () => {
-      videos.forEach(other => {
-        if (other !== video && !other.paused) other.pause();
-      });
+      videos.forEach(other => { if (other !== video && !other.paused) other.pause(); });
     });
   });
 
-  /* ========================================================================
-     8. Scroll-Spy Active Navigation Highlight
-     ======================================================================== */
   const navLinks = [...document.querySelectorAll(".nav-links a")];
-  const sections = navLinks
-    .map(link => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
-
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute("href"))).filter(Boolean);
   if ("IntersectionObserver" in window && sections.length) {
     const observer = new IntersectionObserver(
       entries => {
