@@ -57,12 +57,9 @@
       </div>
 
       <h1 class="hero-title">
-        <span class="hero-title-accent">SimPT:</span> An Automated Simulation Framework for Intervention-Based VLA Post-Training
+        <span class="hero-title-accent">SimPT:</span> An Automated Simulation Framework<br class="hero-br">
+        for Intervention-Based VLA Post&#8209;Training
       </h1>
-
-      <p class="hero-subtitle">
-        A simulation framework for automating corrective data collection, comparing post-training methods, and refining HIL algorithms before real-robot experiments.
-      </p>
 
       <div class="author-list" aria-label="Authors">
         <span class="author-item">Caicheng Wang</span>
@@ -108,8 +105,8 @@
       <div class="split-band split-video">
         <div class="split-copy">
           <span class="section-kicker">Overview</span>
-          <h2 class="section-title">Iterate on HIL Post-Training in Simulation</h2>
-          <p class="split-prose"><strong>SimPT</strong> automates intervention-based VLA post-training by integrating policy rollouts, snapshot-based CuRobo recovery, policy training, and standalone evaluation into one controlled simulation workflow.</p>
+          <h2 class="section-title">Develop HIL Algorithms<br>Directly in Simulation</h2>
+          <p class="split-prose"><strong>SimPT</strong> automates intervention-based VLA post-training by integrating policy rollouts, snapshot-based CuRobo recovery, policy training, and standalone evaluation into one controlled simulation loop.</p>
           <ul class="key-list">
             <li>
               <span class="key-tag">Progress Graph</span>
@@ -173,7 +170,7 @@
       <div class="split-band">
         <div class="split-copy">
           <span class="section-kicker">Framework</span>
-          <h2 class="section-title">Simulated HIL Post-Training Workflow</h2>
+          <h2 class="section-title">Simulated HIL<br>Training Workflow</h2>
           <p class="split-prose">Four modular stages turn raw simulator rollouts into reproducible HIL algorithm comparisons without manual teleoperation.</p>
           <ol class="stage-list">
             <li><span class="stage-code">A</span><span><strong>Progress Graph Compilation:</strong> Agent-generated checks on privileged state define task stages and calibration.</span></li>
@@ -194,7 +191,9 @@
         </div>
       </div>
 
-      <div class="subsection-header">
+      <hr class="section-divider" aria-hidden="true">
+
+      <div class="subsection-header subsection-header-flush">
         <h3 class="subsection-title">Agent-Compiled Progress Graph &amp; Snapshot Recovery</h3>
         <span class="subsection-meta">Real Lift Pot episode · Synchronized 3-camera rollback &amp; recovery</span>
       </div>
@@ -362,6 +361,8 @@
         </button>
         <figcaption><strong>Fig. 2 — Lift Pot Progress Graph.</strong> Fixed checks on privileged simulator state track progression (solid) and grasp-loss regression (dashed orange) to retain stable stage snapshots during collection.</figcaption>
       </figure>
+
+      <hr class="section-divider" aria-hidden="true">
 
       <!-- Two-Column Recovery Efficiency Summary + Table I -->
       <div class="split-band split-table-band">
@@ -581,7 +582,7 @@
       <div class="split-band split-video">
         <div class="split-copy">
           <span class="section-kicker">Real-Robot Validation</span>
-          <h2 class="section-title">Bimanual Ethernet Cable Insertion</h2>
+          <h2 class="section-title">Bimanual Ethernet<br>Cable Insertion</h2>
           <p class="split-prose split-prose-dark">Evaluated on two AgileX PiPER arms trained on 1,672 shared trajectories (200 demos, 802 human interventions, 670 autonomous rollouts) across 25 matched scenarios.</p>
 
           <div class="real-results-stack" aria-label="25-scenario real-robot comparison">
@@ -656,8 +657,12 @@
        ====================================================================== -->
   <section class="section section-surface" id="paper" aria-labelledby="paper-heading">
     <div class="wrap">
-      <div class="section-header" style="margin-bottom: 1.5rem;">
-        <h2 class="section-title" id="paper-heading">Paper</h2>
+      <div class="section-head-inline">
+        <div>
+          <span class="section-kicker">Preprint</span>
+          <h2 class="section-title" id="paper-heading" style="margin-bottom: 0;">Read the Full Paper</h2>
+        </div>
+        <span class="subsection-meta">SimPT · arXiv:2610.29161 · 11 pages</span>
       </div>
 
       <div class="paper-shell">

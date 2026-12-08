@@ -16,14 +16,14 @@
   --amber: #c66a2b;
   --amber-soft: #fdf2ea;
   --amber-bright: #f2a15e;
-  --canvas: #f5f7fa;
+  --canvas: #f6f8fb;
   --surface: #ffffff;
   --surface-tint: #eef3f8;
   --dark-bg: #0e1d2d;
   --dark-surface: #15283c;
   --dark-border: rgba(208, 225, 242, 0.16);
-  --border: #d8e1eb;
-  --border-strong: #c2d0de;
+  --border: #e1e8f0;
+  --border-strong: #c9d5e2;
 
   --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -31,11 +31,11 @@
 
   --radius-sm: 8px;
   --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-xs: 0 1px 2px rgba(16, 36, 56, 0.05);
-  --shadow-sm: 0 4px 16px rgba(16, 36, 56, 0.06), 0 1px 3px rgba(16, 36, 56, 0.04);
-  --shadow-md: 0 14px 36px rgba(16, 36, 56, 0.09), 0 2px 8px rgba(16, 36, 56, 0.05);
-  --shadow-cinema: 0 24px 60px rgba(10, 22, 36, 0.22), 0 4px 14px rgba(10, 22, 36, 0.12);
+  --radius-lg: 18px;
+  --shadow-xs: 0 1px 2px rgba(16, 36, 56, 0.04);
+  --shadow-sm: 0 3px 14px rgba(16, 36, 56, 0.045), 0 1px 2px rgba(16, 36, 56, 0.03);
+  --shadow-md: 0 12px 32px rgba(16, 36, 56, 0.075), 0 2px 6px rgba(16, 36, 56, 0.04);
+  --shadow-cinema: 0 20px 52px rgba(10, 22, 36, 0.18), 0 4px 12px rgba(10, 22, 36, 0.1);
 
   --container: 1160px;
   --nav-height: 60px;
@@ -229,20 +229,20 @@ a:hover {
    Clean Editorial Hero + Immediate Video Stage
    ========================================================================== */
 .hero {
-  padding: 2.7rem 0 2.15rem;
+  padding: 2.85rem 0 2.4rem;
   background-color: var(--surface);
   background-image:
-    radial-gradient(circle at 82% -10%, rgba(27, 122, 120, 0.075), transparent 44%),
-    radial-gradient(circle at 14% 0%, rgba(30, 70, 106, 0.065), transparent 42%),
-    linear-gradient(to right, rgba(30, 70, 106, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 70, 106, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(circle at 82% -10%, rgba(27, 122, 120, 0.06), transparent 44%),
+    radial-gradient(circle at 14% 0%, rgba(30, 70, 106, 0.05), transparent 42%),
+    linear-gradient(to right, rgba(30, 70, 106, 0.026) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 70, 106, 0.026) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
   border-bottom: 1px solid var(--border);
 }
 
 .hero-inner {
   text-align: center;
-  max-width: 900px;
+  max-width: 1000px;
   margin-inline: auto;
 }
 
@@ -250,14 +250,14 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.3rem 0.85rem;
-  margin-bottom: 1.25rem;
+  padding: 0.28rem 0.85rem;
+  margin-bottom: 1.15rem;
   border-radius: 999px;
   background: var(--surface);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-xs);
   font-family: var(--font-mono);
-  font-size: 0.77rem;
+  font-size: 0.76rem;
   font-weight: 500;
   color: var(--brand);
 }
@@ -274,14 +274,13 @@ a:hover {
 }
 
 .hero-title {
-  margin: 0 auto 1.1rem;
+  margin: 0 auto 1.3rem;
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 4.3vw, 3.4rem);
+  font-size: clamp(1.9rem, 3.1vw, 2.85rem);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.028em;
+  line-height: 1.17;
+  letter-spacing: -0.024em;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .hero-title-accent {
@@ -289,22 +288,13 @@ a:hover {
   font-weight: 700;
 }
 
-.hero-subtitle {
-  max-width: 660px;
-  margin: 0 auto 1.55rem;
-  font-size: 1.03rem;
-  line-height: 1.62;
-  color: var(--muted);
-  text-wrap: balance;
-}
-
 .author-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.3rem 1.3rem;
-  margin-bottom: 0.45rem;
-  font-size: 1.02rem;
+  gap: 0.3rem 1.4rem;
+  margin-bottom: 0.42rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--ink);
 }
@@ -313,6 +303,10 @@ a:hover {
   color: var(--teal);
   font-weight: 700;
   margin-left: 1px;
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.35em;
 }
 
 .affiliation-line {
@@ -320,8 +314,8 @@ a:hover {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.4rem 1rem;
-  margin: 0 0 1.75rem;
+  gap: 0.4rem 0.9rem;
+  margin: 0 0 1.55rem;
   font-size: 0.88rem;
   color: var(--muted);
 }
@@ -451,17 +445,17 @@ a:hover {
 .chapter-bar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.8rem;
+  gap: 0.48rem;
+  margin-top: 0.75rem;
 }
 
 .chapter-btn {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.16rem;
-  padding: 0.68rem 0.9rem;
-  border-radius: var(--radius-sm);
+  flex-direction: row;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.54rem 0.78rem;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
@@ -483,22 +477,26 @@ a:hover {
 
 .chapter-time {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
   color: var(--teal);
+  flex-shrink: 0;
 }
 
 .chapter-label {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ==========================================================================
    Section Rhythm
    ========================================================================== */
 .section {
-  padding: 4rem 0;
+  padding: 4.5rem 0;
 }
 
 .section-surface {
@@ -548,7 +546,27 @@ a:hover {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem 1.25rem;
-  margin: 2.75rem 0 1.1rem;
+  margin: 2.75rem 0 1.15rem;
+}
+
+.subsection-header-flush {
+  margin-top: 0;
+}
+
+.section-divider {
+  border: 0;
+  height: 1px;
+  background: var(--border);
+  margin: 3.1rem 0 2.7rem;
+}
+
+.section-head-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .subsection-title {
@@ -570,13 +588,13 @@ a:hover {
    Two-Column Editorial Split Layout (Left Text · Right Visual Demo)
    ========================================================================== */
 .section-overview {
-  padding: 2.8rem 0 3.4rem;
+  padding: 3.1rem 0 3.9rem;
 }
 
 .split-band {
   display: grid;
   grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-  gap: 2.4rem;
+  gap: 3rem;
   align-items: center;
 }
 
@@ -585,14 +603,14 @@ a:hover {
 }
 
 .split-band.split-benchmarks {
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  align-items: center;
 }
 
 .split-band.split-table-band {
-  margin-top: 2.3rem;
+  margin-top: 0;
   grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-  align-items: start;
+  align-items: center;
 }
 
 .split-band.split-cite {
@@ -601,8 +619,8 @@ a:hover {
 }
 
 .split-row-gap {
-  margin-top: 2.8rem;
-  padding-top: 2.8rem;
+  margin-top: 3.2rem;
+  padding-top: 3.2rem;
   border-top: 1px solid var(--border);
 }
 
@@ -612,18 +630,18 @@ a:hover {
 }
 
 .split-copy .section-title {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.8rem;
 }
 
 .split-copy .subsection-title {
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.7rem;
 }
 
 .split-prose {
-  margin: 0 0 1.15rem;
-  font-size: 0.96rem;
-  line-height: 1.66;
-  color: var(--ink-soft);
+  margin: 0 0 1.2rem;
+  font-size: 0.97rem;
+  line-height: 1.72;
+  color: #3a4f64;
 }
 
 .split-prose strong {
@@ -760,7 +778,7 @@ a:hover {
 }
 
 .figure-plate-spaced {
-  margin-top: 2rem;
+  margin-top: 2.4rem;
 }
 
 .figure-plate-capped .figure-canvas {
@@ -770,7 +788,7 @@ a:hover {
 }
 
 .figure-plate-capped .figure-canvas img {
-  max-height: 390px;
+  max-height: 350px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
@@ -1859,14 +1877,14 @@ a:hover {
 }
 
 .real-results-stack {
-  margin-top: 1.25rem;
+  margin-top: 1.15rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 .real-result-card {
-  padding: 1rem 1.2rem;
+  padding: 0.88rem 1.1rem;
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid var(--dark-border);
@@ -2243,12 +2261,16 @@ a:hover {
   }
 
   .hero {
-    padding: 2.2rem 0 1.7rem;
+    padding: 2.2rem 0 1.8rem;
+  }
+
+  .hero-br {
+    display: none;
   }
 
   .section,
   .dark-band {
-    padding: 2.8rem 0;
+    padding: 3rem 0;
   }
 
   .chapter-bar,

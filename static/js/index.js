@@ -594,17 +594,25 @@
 
   const navLinks = [...document.querySelectorAll(".nav-links a")];
   const sections = navLinks.map(l => document.querySelector(l.getAttribute("href"))).filter(Boolean);
-  if ("IntersectionObserver" in window && sections.length) {
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          const id = `#${entry.target.id}`;
-          navLinks.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === id));
-        });
-      },
-      { rootMargin: "-22% 0px -65% 0px", threshold: 0 }
-    );
-    sections.forEach(sec => observer.observe(sec));
+  if (sections.length) {
+    let navTicking = false;
+    function updateActiveNav() {
+      navTicking = false;
+      let activeId = `#${sections[0].id}`;
+      const offset = 180;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= offset) {
+          activeId = `#${sec.id}`;
+        }
+      }
+      navLinks.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === activeId));
+    }
+    window.addEventListener("scroll", () => {
+      if (!navTicking) {
+        navTicking = true;
+        requestAnimationFrame(updateActiveNav);
+      }
+    }, { passive: true });
+    updateActiveNav();
   }
 })();
