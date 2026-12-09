@@ -220,7 +220,7 @@
       } else if (mode === "recover") {
         step = 128 + Math.round(r * 95);
         pct = Math.round(40 + r * 60); // climbs 40% -> 100%
-        stageTxt = r > 0.92 ? "Stage: Task Success" : "Stage: CuRobo Bimanual Lift";
+        stageTxt = r > 0.92 ? "Stage: Task Success" : "Stage: CuRobo Lift";
         tone = "is-recover";
         saved1 = true;
         saved2 = true;
@@ -229,7 +229,7 @@
 
       progStage.textContent = stageTxt;
       progStage.className = `rb-progress-stage ${tone}`;
-      progPct.textContent = `Progress ${pct}% · f = ${step}`;
+      progPct.textContent = `Progress ${pct}% · f=${step}`;
       progPct.className = `rb-progress-pct ${tone === "is-fail" ? "is-fail" : ""}`;
       progFill.style.width = `${pct}%`;
       progFill.className = `rb-progress-fill ${tone === "is-fail" ? "is-fail" : (tone === "is-recover" ? "is-recover" : "")}`;

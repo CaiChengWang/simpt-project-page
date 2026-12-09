@@ -901,7 +901,7 @@ a:hover {
 
 .rb-head-left h4 {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 1.06rem;
   font-weight: 700;
   color: var(--ink);
 }
@@ -910,10 +910,10 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.22rem 0.65rem;
+  padding: 0.26rem 0.72rem;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.81rem;
   font-weight: 600;
   background: #e8eef5;
   color: var(--brand);
@@ -946,13 +946,13 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.4rem 0.82rem;
+  padding: 0.42rem 0.86rem;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 0.79rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s var(--ease);
@@ -1016,7 +1016,7 @@ a:hover {
 
 .rb-progress-stage {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--brand);
   white-space: nowrap;
@@ -1039,7 +1039,7 @@ a:hover {
 
 .rb-progress-pct {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--teal);
   font-variant-numeric: tabular-nums;
@@ -1131,24 +1131,25 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.24rem 0.42rem;
+  padding: 0.3rem 0.48rem;
   background: var(--surface);
   border-top: 1px solid var(--border);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
-  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .rb-snap-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  padding: 0.1rem 0.34rem;
+  top: 5px;
+  right: 5px;
+  padding: 0.13rem 0.4rem;
   border-radius: 4px;
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.71rem;
   font-weight: 700;
-  background: rgba(27, 122, 120, 0.92);
+  background: rgba(27, 122, 120, 0.94);
   color: #ffffff;
   opacity: 0;
   transition: opacity 0.2s var(--ease), background-color 0.2s var(--ease);
@@ -1200,27 +1201,29 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.36rem 0.68rem;
+  padding: 0.42rem 0.74rem;
   background: #132537;
-  color: #e4eef7;
+  color: #eef5fc;
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: 0.81rem;
+  font-weight: 600;
 }
 
 .rb-cam-labels {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   background: #0e1d2d;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  color: #93acc4;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #bfd3e6;
   text-align: center;
 }
 
 .rb-cam-labels span {
-  padding: 0.18rem 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.22rem 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .rb-cam-labels span:last-child {
@@ -1375,11 +1378,12 @@ a:hover {
 
 .rb-track-labels {
   position: relative;
-  height: 1.35em;
-  margin-top: -0.05rem;
+  height: 1.45em;
+  margin-top: -0.02rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 .rb-track-labels span {
@@ -1402,14 +1406,14 @@ a:hover {
 
 .rb-outcome {
   flex-shrink: 0;
-  padding: 0.22rem 0.62rem;
+  padding: 0.26rem 0.7rem;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
   border: 1.5px solid var(--border-strong);
   background: var(--canvas);
-  color: var(--muted);
+  color: var(--ink-soft);
   transition: all 0.22s var(--ease);
 }
 
@@ -1539,13 +1543,14 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.3rem 0.7rem;
+  padding: 0.34rem 0.82rem;
   border-radius: 999px;
   background: var(--canvas);
   border: 1px dashed var(--border-strong);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--muted);
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--ink-soft);
   align-self: center;
   transition: all 0.22s var(--ease);
 }
